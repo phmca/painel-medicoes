@@ -25,7 +25,6 @@ let MESES = [
     '2026-06', '2026-07', '2026-08', '2026-09'
 ];
 
-/* MESES_VISIVEIS: subconjunto de MESES conforme filtro de data */
 let MESES_VISIVEIS = [...MESES];
 
 const XLSX_CONFIG = {
@@ -47,44 +46,48 @@ const XLSX_CONFIG_MEDICOES = {
 };
 
 const DADOS_BASE = [
-    { id: 'c_397_2024', ul: 'SOBRAL', contrato: '397/2024', br: '222', km: '0,00 ao 2,50;0,00 ao 3,80; 122,90 ao 227,91', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_347_2024', ul: 'SOBRAL', contrato: '347/2024', br: '222;403', km: '404 - 124,70 ao 149,50; 222 - 227,90 ao 347,60', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'COSAMPA Projetos e Construções', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_404_2023', ul: 'SOBRAL', contrato: '404/2023', br: '222,402,403', km: 'Circunscriçao da UL SOBRAL', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'Consórcio Ceará Via Segura', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_250_2026', ul: 'FORTALEZA', contrato: '250/2026', br: '402;403', km: '402 - 175,70 ao 302,70; 403 - 0,00 ao 6,70 - 0,00 ao 28,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Vanguarda Construções e Serviçõs de Conservação Viária LTDA', situacao: 'Ativo', vigencia: '29/09/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_175_2025', ul: 'ICÓ', contrato: '175/2025', br: '116;226', km: '116 - 287,90 ao 426,20; 226 - 66,30 ao 77,70 e 29,10 ao 56,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '07/09/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_236_2025', ul: 'ICÓ', contrato: '236/2025', br: '116', km: '116 - 426,20 ao 551,40', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Concluído', vigencia: '05/10/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_235_2025', ul: 'ICÓ', contrato: '235/2025', br: '230', km: '230 - 0,00 ao 6,70 e 19,70 ao 115,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '06/10/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_039_2026', ul: 'ICÓ', contrato: '039/2026', br: '116', km: '116 - 528,95 ao 528,98', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'FFX Engenharia e Serviços LTDA', situacao: 'Ativo', vigencia: '24/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_424_2023', ul: 'ICÓ', contrato: '424/2023', br: '116;226;230', km: 'Circunscriçao da UL ICÓ', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_688_2022', ul: 'FORTALEZA', contrato: '688/2022', br: '116', km: '116 - 0,00 ao 0,70 e 1,00 ao 54,00', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '04/07/2024', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_505_2024', ul: 'FORTALEZA', contrato: '505/2024', br: '020', km: '020 - 432,90 ao 308,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Aguardando', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_092_2024', ul: 'FORTALEZA', contrato: '092/2024', br: '222', km: '223 - 0,00 ao 11,20 e 0,00 ao 3,80 e 0,00 ao 122,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_124_2026', ul: 'FORTALEZA', contrato: '124/2026', br: '122', km: '122 - 5,00 ao 155,10', fiscal: '', servico: '', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '25/08/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_240_2024', ul: 'FORTALEZA', contrato: '240/2024', br: '122', km: '123 - 5,00 ao 98,00', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '23/09/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_372_2023', ul: 'FORTALEZA', contrato: '372/2023', br: '116;020;222', km: 'Circunscriçao da UL FORTALEZA', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_542_2026', ul: 'FORTALEZA', contrato: '542/2026', br: '116', km: '116 - 14,20 ao 114,410 e 0,00 ao 0,70 e 0,00 ao 2,30', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CCL - Construtora Capital LTDA', situacao: 'Cadastrado', vigencia: '20/01/2030', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_515_2022', ul: 'RUSSAS', contrato: '515/2022', br: '116', km: '116 - 0,00 ao 2,30 (Chorozinho) e 54,00 ao 161,40', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '27/09/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_385_2021', ul: 'RUSSAS', contrato: '385/2021', br: '116;437', km: '437 - 0,00 ao 48,50; 116 - 161,90 ao 287,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '09/08/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_413_2021', ul: 'RUSSAS', contrato: '413/2021', br: '304', km: '304 - 0,00 ao 100,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '11/08/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_040_2026', ul: 'RUSSAS', contrato: '040/2026', br: '116;122', km: 'ENTR BR-116/122  53,43 ao 53,47', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '25/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_041_2026', ul: 'RUSSAS', contrato: '041/2026', br: '116', km: '116 - 1,30 ao 2,30', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '10/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_421_2023', ul: 'RUSSAS', contrato: '421/2023', br: '116;304;122;437', km: 'Circunscriçao da UL RUSSAS', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_331_2026', ul: 'RUSSAS', contrato: '331/2026', br: '116;304', km: '304 - 0,00 ao 24,96 e 24,96 ao 25,15 e 25,15 ao 69,75 e 69,75 ao 79,50 e 79,50 ao 100,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '19/11/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_508_2024', ul: 'BOA VIAGEM', contrato: '508/2024', br: '226;404', km: '226 - 255,80 ao 339,70 e 348,70 ao 375,70; 404 - 73,20 ao 109,10; 0,00 ao 41,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'AL Teixeira Pinheira', situacao: 'Ativo', vigencia: '07/01/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_408_2024', ul: 'BOA VIAGEM', contrato: '408/2024', br: '226', km: '226 - 116,10 ao 255,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CSR - Construções e Serviços Rodoviários Ltda', situacao: 'Ativo', vigencia: '05/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_866_2024', ul: 'BOA VIAGEM', contrato: '866/2024', br: '020', km: '020 - 0,00 ao 103,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CivilPav Construções', situacao: 'Ativo', vigencia: '16/05/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_634_2024', ul: 'BOA VIAGEM', contrato: '634/2024', br: '020', km: '020 - 103,20 ao 203,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CSR - Construções e Serviços Rodoviários Ltda', situacao: 'Ativo', vigencia: '25/02/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_666_2025', ul: 'BOA VIAGEM', contrato: '666/2025', br: '020', km: '020 - 203,20 ao 308,80', fiscal: '', servico: '', servicos: '', contratada: 'CIVILPAV CONSTRUCOES LTDA', situacao: 'Ativo', vigencia: '31/03/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_043_2026', ul: 'BOA VIAGEM', contrato: '043/2026', br: '226', km: '226 - 114,80 ao 139,80', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '14/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_420_2023', ul: 'BOA VIAGEM', contrato: '420/2023', br: '020;226;405', km: 'Circunscriçao da UL BOA VIAGEM', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'Consórcio Sinal CE', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 },
-    { id: 'c_189_2023', ul: 'SMT', contrato: '189/2023', br: 'TODA MALHA', km: 'Jurisdição da SR/CE', fiscal: '', servico: 'Manutenção - Supervisão', servicos: '', contratada: 'Maia Melo', situacao: 'Ativo', vigencia: '27/02/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0 }
+    { id: 'c_397_2024', ul: 'SOBRAL', contrato: '397/2024', br: '222', km: '0,00 ao 2,50;0,00 ao 3,80; 122,90 ao 227,91', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_347_2024', ul: 'SOBRAL', contrato: '347/2024', br: '222;403', km: '404 - 124,70 ao 149,50; 222 - 227,90 ao 347,60', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'COSAMPA Projetos e Construções', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_404_2023', ul: 'SOBRAL', contrato: '404/2023', br: '222,402,403', km: 'Circunscriçao da UL SOBRAL', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'Consórcio Ceará Via Segura', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_250_2026', ul: 'FORTALEZA', contrato: '250/2026', br: '402;403', km: '402 - 175,70 ao 302,70; 403 - 0,00 ao 6,70 - 0,00 ao 28,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Vanguarda Construções e Serviçõs de Conservação Viária LTDA', situacao: 'Ativo', vigencia: '29/09/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_175_2025', ul: 'ICÓ', contrato: '175/2025', br: '116;226', km: '116 - 287,90 ao 426,20; 226 - 66,30 ao 77,70 e 29,10 ao 56,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '07/09/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_236_2025', ul: 'ICÓ', contrato: '236/2025', br: '116', km: '116 - 426,20 ao 551,40', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Concluído', vigencia: '05/10/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_235_2025', ul: 'ICÓ', contrato: '235/2025', br: '230', km: '230 - 0,00 ao 6,70 e 19,70 ao 115,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '06/10/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_039_2026', ul: 'ICÓ', contrato: '039/2026', br: '116', km: '116 - 528,95 ao 528,98', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'FFX Engenharia e Serviços LTDA', situacao: 'Ativo', vigencia: '24/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_424_2023', ul: 'ICÓ', contrato: '424/2023', br: '116;226;230', km: 'Circunscriçao da UL ICÓ', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_688_2022', ul: 'FORTALEZA', contrato: '688/2022', br: '116', km: '116 - 0,00 ao 0,70 e 1,00 ao 54,00', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '04/07/2024', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_505_2024', ul: 'FORTALEZA', contrato: '505/2024', br: '020', km: '020 - 432,90 ao 308,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Aguardando', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_092_2024', ul: 'FORTALEZA', contrato: '092/2024', br: '222', km: '223 - 0,00 ao 11,20 e 0,00 ao 3,80 e 0,00 ao 122,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_124_2026', ul: 'FORTALEZA', contrato: '124/2026', br: '122', km: '122 - 5,00 ao 155,10', fiscal: '', servico: '', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '25/08/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_240_2024', ul: 'FORTALEZA', contrato: '240/2024', br: '122', km: '123 - 5,00 ao 98,00', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '23/09/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_372_2023', ul: 'FORTALEZA', contrato: '372/2023', br: '116;020;222', km: 'Circunscriçao da UL FORTALEZA', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_542_2026', ul: 'FORTALEZA', contrato: '542/2026', br: '116', km: '116 - 14,20 ao 114,410 e 0,00 ao 0,70 e 0,00 ao 2,30', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CCL - Construtora Capital LTDA', situacao: 'Cadastrado', vigencia: '20/01/2030', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_515_2022', ul: 'RUSSAS', contrato: '515/2022', br: '116', km: '116 - 0,00 ao 2,30 (Chorozinho) e 54,00 ao 161,40', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '27/09/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_385_2021', ul: 'RUSSAS', contrato: '385/2021', br: '116;437', km: '437 - 0,00 ao 48,50; 116 - 161,90 ao 287,90', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'LCM Construção e Comércio S/A', situacao: 'Ativo', vigencia: '09/08/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_413_2021', ul: 'RUSSAS', contrato: '413/2021', br: '304', km: '304 - 0,00 ao 100,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '11/08/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_040_2026', ul: 'RUSSAS', contrato: '040/2026', br: '116;122', km: 'ENTR BR-116/122  53,43 ao 53,47', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '25/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_041_2026', ul: 'RUSSAS', contrato: '041/2026', br: '116', km: '116 - 1,30 ao 2,30', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '10/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_421_2023', ul: 'RUSSAS', contrato: '421/2023', br: '116;304;122;437', km: 'Circunscriçao da UL RUSSAS', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'ESSE Eng. Sinal. Serv. Especiais Ltda', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_331_2026', ul: 'RUSSAS', contrato: '331/2026', br: '116;304', km: '304 - 0,00 ao 24,96 e 24,96 ao 25,15 e 25,15 ao 69,75 e 69,75 ao 79,50 e 79,50 ao 100,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'Insttale Engenharia Ltda', situacao: 'Ativo', vigencia: '19/11/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_508_2024', ul: 'BOA VIAGEM', contrato: '508/2024', br: '226;404', km: '226 - 255,80 ao 339,70 e 348,70 ao 375,70; 404 - 73,20 ao 109,10; 0,00 ao 41,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'AL Teixeira Pinheira', situacao: 'Ativo', vigencia: '07/01/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_408_2024', ul: 'BOA VIAGEM', contrato: '408/2024', br: '226', km: '226 - 116,10 ao 255,80', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CSR - Construções e Serviços Rodoviários Ltda', situacao: 'Ativo', vigencia: '05/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_866_2024', ul: 'BOA VIAGEM', contrato: '866/2024', br: '020', km: '020 - 0,00 ao 103,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CivilPav Construções', situacao: 'Ativo', vigencia: '16/05/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_634_2024', ul: 'BOA VIAGEM', contrato: '634/2024', br: '020', km: '020 - 103,20 ao 203,20', fiscal: '', servico: 'Manutenção - PATO', servicos: '', contratada: 'CSR - Construções e Serviços Rodoviários Ltda', situacao: 'Ativo', vigencia: '25/02/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_666_2025', ul: 'BOA VIAGEM', contrato: '666/2025', br: '020', km: '020 - 203,20 ao 308,80', fiscal: '', servico: '', servicos: '', contratada: 'CIVILPAV CONSTRUCOES LTDA', situacao: 'Ativo', vigencia: '31/03/2029', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_043_2026', ul: 'BOA VIAGEM', contrato: '043/2026', br: '226', km: '226 - 114,80 ao 139,80', fiscal: '', servico: 'Obra de Emergência', servicos: '', contratada: 'Edro Engenharia LTDA', situacao: 'Ativo', vigencia: '14/11/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_420_2023', ul: 'BOA VIAGEM', contrato: '420/2023', br: '020;226;405', km: 'Circunscriçao da UL BOA VIAGEM', fiscal: '', servico: 'BR Legal', servicos: '', contratada: 'Consórcio Sinal CE', situacao: 'Ativo', vigencia: '01/12/2026', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 },
+    { id: 'c_189_2023', ul: 'SMT', contrato: '189/2023', br: 'TODA MALHA', km: 'Jurisdição da SR/CE', fiscal: '', servico: 'Manutenção - Supervisão', servicos: '', contratada: 'Maia Melo', situacao: 'Ativo', vigencia: '27/02/2027', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0 }
 ];
+
+DADOS_BASE.forEach(d => { d.valorTotal = d.valorTotal || 0; });
 
 let dados = [], dadosFiltrados = [], modoEdicao = false, dadosCarregados = false, salvando = false, debounceTimers = {};
 let arquivoAtual = null, dadosPreview = null, ulAtivaFiltro = 'todas', selecionadosIds = new Set();
 let loginManualFeito = false, loginEmProgresso = false, appAbertoPara = null;
 let medicoesSEI = [], medicoesFiltradas = [], contratosExpandidos = new Set(), idMedicaoEmEdicao = null;
 let historicoAlteracoes = [], historicoFiltrado = [], historicoCarregado = false;
+let chartCurvaS = null;
+let ordenacaoContratos = { campo: null, direcao: 'asc' };
 
 function limparNomeContrato(nome) {
     if (!nome) return '';
@@ -105,13 +108,13 @@ async function fazerLogin(event) {
 
     errorEl.classList.remove('show');
     if (!username || !password) {
-        errorEl.textContent = 'Preencha usuário e senha!';
+        errorEl.textContent = '❌ Preencha usuário e senha!';
         errorEl.classList.add('show');
         return false;
     }
 
     btn.disabled = true;
-    btn.textContent = 'Entrando...';
+    btn.textContent = '⏳ Entrando...';
     loginEmProgresso = true;
 
     try {
@@ -123,9 +126,9 @@ async function fazerLogin(event) {
         return false;
     } catch (erro) {
         loginManualFeito = false;
-        let msg = 'Usuário ou senha incorretos!';
+        let msg = '❌ Usuário ou senha incorretos!';
         if (erro.code === 'auth/invalid-login-credentials') {
-            msg = 'Usuário ou senha incorretos. Verifique o cadastro no Firebase.';
+            msg = '❌ Usuário ou senha incorretos. Verifique o cadastro no Firebase.';
         }
         errorEl.textContent = msg;
         errorEl.classList.add('show');
@@ -133,7 +136,7 @@ async function fazerLogin(event) {
     } finally {
         loginEmProgresso = false;
         btn.disabled = false;
-        btn.textContent = 'Entrar';
+        btn.textContent = '🔐 Entrar';
     }
 }
 
@@ -141,10 +144,10 @@ function toggleSenha(btn) {
     const input = document.getElementById('password_fake');
     if (input.type === 'password') {
         input.type = 'text';
-        btn.textContent = 'Ocultar';
+        btn.textContent = '🙈';
     } else {
         input.type = 'password';
-        btn.textContent = 'Mostrar';
+        btn.textContent = '👁️';
     }
 }
 
@@ -172,12 +175,12 @@ async function salvarNovaSenha(event) {
 
     erroEl.style.display = 'none';
     if (novaSenha.length < 6) {
-        erroEl.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+        erroEl.textContent = '❌ A senha deve ter pelo menos 6 caracteres.';
         erroEl.style.display = 'block';
         return;
     }
     if (novaSenha !== confirmarSenha) {
-        erroEl.textContent = 'As senhas não coincidem.';
+        erroEl.textContent = '❌ As senhas não coincidem.';
         erroEl.style.display = 'block';
         return;
     }
@@ -188,12 +191,12 @@ async function salvarNovaSenha(event) {
         await user.updatePassword(novaSenha);
         const username = user.email.split('@')[0];
         await database.ref(`${REF_USUARIOS}/${username}`).update({ precisaTrocarSenha: false, dataTrocaSenha: new Date().toISOString() });
-        alert('Senha atualizada com sucesso! Você será redirecionado.');
+        alert('✅ Senha atualizada com sucesso! Você será redirecionado.');
         document.getElementById('modalTrocaSenha').style.display = 'none';
         document.getElementById('appContainer').style.display = 'block';
         if (!dadosCarregados) carregarDados();
     } catch (error) {
-        erroEl.textContent = 'Erro ao atualizar senha: ' + error.message;
+        erroEl.textContent = '❌ Erro ao atualizar senha: ' + error.message;
         erroEl.style.display = 'block';
     }
 }
@@ -282,6 +285,7 @@ function getBadgeClass(s) {
 }
 function mostrarStatus(msg, tipo) {
     const el = document.getElementById('saveStatus');
+    if (!el) return;
     el.textContent = msg; el.className = 'save-status';
     if (tipo === 'erro') el.classList.add('erro');
     else if (tipo === 'info') el.classList.add('info');
@@ -394,8 +398,16 @@ function gerarMesesPadrao() {
    ============================================================ */
 function carregarDados() {
     if (!auth.currentUser) return;
-    mostrarStatus('Carregando...', 'info');
-    const finalizar = () => { try { popularFiltros(); aplicarFiltros(); } catch (e) { mostrarStatus('Erro: ' + e.message, 'erro'); } };
+    mostrarStatus('🔄 Carregando...', 'info');
+    const finalizar = () => {
+        try {
+            popularFiltros();
+            popularFiltrosCurvaS();
+            aplicarFiltros();
+        } catch (e) {
+            mostrarStatus('❌ Erro: ' + e.message, 'erro');
+        }
+    };
     const timeout = setTimeout(() => {
         dados = DADOS_BASE.map(d => ({ ...d, mensal: MESES.reduce((acc, m) => { acc[m] = 0; return acc; }, {}) }));
         dadosCarregados = true; finalizar();
@@ -412,6 +424,7 @@ function carregarDados() {
                 d.ultimaMedLancada = d.ultimaMedLancada || 0; d.mesUltimaMedLancada = d.mesUltimaMedLancada || '';
                 d.ultimaMedPaga = d.ultimaMedPaga || 0; d.mesUltimaMedPaga = d.mesUltimaMedPaga || '';
                 d.saldoEmpenho = d.saldoEmpenho || 0;
+                d.valorTotal = d.valorTotal || 0;
                 return d;
             });
             MESES.sort();
@@ -436,7 +449,7 @@ function carregarDados() {
 function salvarDadosFirebase(silencioso) {
     if (salvando) return;
     salvando = true;
-    if (!silencioso) mostrarStatus('Salvando...', 'info');
+    if (!silencioso) mostrarStatus('💾 Salvando...', 'info');
     const updates = {};
     dados.forEach(d => { updates[`${REF_CONTRATOS}/${d.id}`] = d; });
     updates[`${REF_CONFIG}/ultimaAtualizacao`] = new Date().toISOString();
@@ -444,15 +457,15 @@ function salvarDadosFirebase(silencioso) {
     if (dados.length > 0) updates[`${REF_CONFIG}/baseVazia`] = null;
 
     database.ref().update(updates)
-        .then(() => { salvando = false; mostrarStatus(silencioso ? 'Dados iniciais salvos!' : 'Dados salvos!'); })
-        .catch(err => { salvando = false; mostrarStatus('Erro: ' + err.message, 'erro'); });
+        .then(() => { salvando = false; mostrarStatus(silencioso ? '✅ Dados iniciais salvos!' : '✅ Dados salvos!'); })
+        .catch(err => { salvando = false; mostrarStatus('❌ Erro: ' + err.message, 'erro'); });
 }
 function salvarTodos() { salvarDadosFirebase(false); }
 function salvarItemFirebase(id) {
     clearTimeout(debounceTimers[id]);
     debounceTimers[id] = setTimeout(() => {
         const item = dados.find(d => d.id === id);
-        if (item) database.ref(`${REF_CONTRATOS}/${id}`).set(item).then(() => mostrarStatus('Salvo!')).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+        if (item) database.ref(`${REF_CONTRATOS}/${id}`).set(item).then(() => mostrarStatus('💾 Salvo!')).catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
     }, 800);
 }
 
@@ -498,7 +511,7 @@ function abrirModalUpload() {
     document.getElementById('previewUpload').style.display = 'none';
     document.getElementById('resultadoUpload').innerHTML = '';
     const btn = document.getElementById('btnProcessarUpload');
-    btn.disabled = true; btn.style.background = '#94a3b8'; btn.textContent = 'Confirmar Importação';
+    btn.disabled = true; btn.style.background = '#94a3b8'; btn.textContent = '✅ Confirmar Importação';
     document.getElementById('modalUpload').classList.add('open');
 }
 function fecharModalUpload() { document.getElementById('modalUpload').classList.remove('open'); arquivoAtual = null; dadosPreview = null; }
@@ -506,10 +519,10 @@ function handleDrop(event) { event.preventDefault(); if (event.dataTransfer.file
 function handleFileSelect(event) { if (event.target.files[0]) processarArquivo(event.target.files[0]); }
 
 function processarArquivo(file) {
-    if (!file.name.match(/\.xlsx?$/i)) { alert('Selecione um arquivo .xlsx ou .xls'); return; }
+    if (!file.name.match(/\.xlsx?$/i)) { alert('⚠️ Selecione um arquivo .xlsx ou .xls'); return; }
     arquivoAtual = file;
     document.getElementById('arquivoInfo').style.display = 'block';
-    document.getElementById('arquivoInfo').innerHTML = `Lendo arquivo...`;
+    document.getElementById('arquivoInfo').innerHTML = `⏳ Lendo arquivo...`;
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -520,7 +533,7 @@ function processarArquivo(file) {
             if (!aba) {
                 const abaSimilar = workbook.SheetNames.find(n => n.toLowerCase().includes('execu') || n.toLowerCase().includes('financeira'));
                 if (abaSimilar) aba = workbook.Sheets[abaSimilar];
-                else { alert(`Aba "${XLSX_CONFIG.aba}" não encontrada.`); return; }
+                else { alert(`❌ Aba "${XLSX_CONFIG.aba}" não encontrada.`); return; }
             }
             const matriz = XLSX.utils.sheet_to_json(aba, { header: 1, defval: '' });
             let mesesInfo = detectarMesesDoCabecalho(matriz);
@@ -579,8 +592,8 @@ function processarArquivo(file) {
             renderizarPreview(dadosPreview);
             const btn = document.getElementById('btnProcessarUpload');
             btn.disabled = false; btn.style.background = '#2c7a30';
-            btn.textContent = `Confirmar Importação (${dadosExtraidos.length} contratos)`;
-        } catch (err) { alert('Erro ao ler o arquivo: ' + err.message); }
+            btn.textContent = `✅ Confirmar Importação (${dadosExtraidos.length} contratos)`;
+        } catch (err) { alert('❌ Erro ao ler o arquivo: ' + err.message); }
     };
     reader.readAsArrayBuffer(file);
 }
@@ -591,11 +604,11 @@ function renderizarPreview(dadosPreviewObj) {
     const body = document.getElementById('previewBody');
     const { contratos, meses, origem } = dadosPreviewObj;
 
-    document.getElementById('arquivoInfo').innerHTML = `<strong>${arquivoAtual.name}</strong> (${(arquivoAtual.size / 1024).toFixed(1)} KB)<br><strong>Detecção:</strong> ${origem}<br><strong>Período:</strong> ${meses[0]} a ${meses[meses.length - 1]} (${meses.length} meses)<br><strong>Contratos:</strong> ${contratos.length}`;
+    document.getElementById('arquivoInfo').innerHTML = `📄 <strong>${arquivoAtual.name}</strong> (${(arquivoAtual.size / 1024).toFixed(1)} KB)<br>🔍 <strong>Detecção:</strong> ${origem}<br>📅 <strong>Período:</strong> ${meses[0]} a ${meses[meses.length - 1]} (${meses.length} meses)<br>📋 <strong>Contratos:</strong> ${contratos.length}`;
 
     if (contratos.length === 0) {
         wrap.style.display = 'block'; head.innerHTML = '';
-        body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:12px;color:#dc3545;">Nenhum contrato encontrado.</td></tr>';
+        body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:12px;color:#dc3545;">⚠️ Nenhum contrato encontrado.</td></tr>';
         return;
     }
 
@@ -623,9 +636,9 @@ function renderizarPreview(dadosPreviewObj) {
 }
 
 function processarUpload() {
-    if (!dadosPreview || dadosPreview.contratos.length === 0) { alert('Nenhum dado para importar.'); return; }
+    if (!dadosPreview || dadosPreview.contratos.length === 0) { alert('⚠️ Nenhum dado para importar.'); return; }
     const resultadoEl = document.getElementById('resultadoUpload');
-    resultadoEl.innerHTML = '<span style="color:#7c3aed;">Processando...</span>';
+    resultadoEl.innerHTML = '<span style="color:#7c3aed;">⏳ Processando...</span>';
 
     const { contratos, meses: mesesDetectados } = dadosPreview;
     let atualizados = 0;
@@ -639,7 +652,7 @@ function processarUpload() {
             const molde = DADOS_BASE.find(d => limparNomeContrato(d.contrato) === nomeLimpo);
             if (molde) { contratoSis = { ...molde, mensal: {} }; criadosBase.push(item.contrato); }
             else {
-                contratoSis = { id: 'c_' + Date.now() + '_' + criadosSemDados.length, ul: 'A DEFINIR', contrato: item.contrato, br: '', servico: '', fiscal: '', contratada: '', km: '', vigencia: '', servicos: '', situacao: 'Ativo', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, mensal: {} };
+                contratoSis = { id: 'c_' + Date.now() + '_' + criadosSemDados.length, ul: 'A DEFINIR', contrato: item.contrato, br: '', servico: '', fiscal: '', contratada: '', km: '', vigencia: '', servicos: '', situacao: 'Ativo', ultimaMedLancada: 0, mesUltimaMedLancada: '', ultimaMedPaga: 0, mesUltimaMedPaga: '', saldoEmpenho: 0, valorTotal: 0, mensal: {} };
                 criadosSemDados.push(item.contrato);
             }
             dados.push(contratoSis);
@@ -658,7 +671,8 @@ function processarUpload() {
             mesUltimaMedLancada: String(item.mesUltimaMedLancada || '').trim(),
             ultimaMedPaga: parseInt(item.ultimaMedPaga) || 0,
             mesUltimaMedPaga: String(item.mesUltimaMedPaga || '').trim(),
-            saldoEmpenho: parseFloat(item.saldoEmpenho) || 0
+            saldoEmpenho: parseFloat(item.saldoEmpenho) || 0,
+            valorTotal: contratoSis.valorTotal || 0
         });
 
         if (!contratoSis.mensal) contratoSis.mensal = {};
@@ -666,19 +680,19 @@ function processarUpload() {
 
         updates[`${REF_CONTRATOS}/${contratoSis.id}`] = contratoSis;
         atualizados++;
-        detalhes.push(`${item.contrato} → UL:${contratoSis.ul} | Saldo Emp:${formatarMoeda(contratoSis.saldoEmpenho)}`);
+        detalhes.push(`✅ ${item.contrato} → UL:${contratoSis.ul} | Saldo Emp:${formatarMoeda(contratoSis.saldoEmpenho)}`);
 
         registrarHistorico(contratoSis.id, contratoSis.contrato, 'IMPORTAÇÃO EXCEL', '', 'Dados atualizados via planilha');
     });
 
     updates[`${REF_CONFIG}/baseVazia`] = null;
 
-    if (atualizados === 0) { resultadoEl.innerHTML = `<strong>Nenhum contrato atualizado.</strong>`; return; }
+    if (atualizados === 0) { resultadoEl.innerHTML = `❌ <strong>Nenhum contrato atualizado.</strong>`; return; }
 
     database.ref().update(updates).then(() => {
-        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;"><strong>${atualizados} contratos importados!</strong><br>Período: ${mesesDetectados[0]} a ${mesesDetectados[mesesDetectados.length - 1]}<details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
-        popularFiltros(); aplicarFiltros(); mostrarStatus(`${atualizados} contratos importados!`);
-    }).catch(err => { resultadoEl.innerHTML = `<span style="color:#dc3545;">Erro: ${err.message}</span>`; });
+        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;">✅ <strong>${atualizados} contratos importados!</strong><br>📅 Período: ${mesesDetectados[0]} a ${mesesDetectados[mesesDetectados.length - 1]}<details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
+        popularFiltros(); popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus(`✅ ${atualizados} contratos importados!`);
+    }).catch(err => { resultadoEl.innerHTML = `<span style="color:#dc3545;">❌ Erro: ${err.message}</span>`; });
 }
 
 /* ============================================================
@@ -694,12 +708,12 @@ function toggleSelecaoContrato(id, isChecked) {
 }
 function atualizarBotaoExclusao() {
     const btn = document.getElementById('btnExcluirSelecionados'), count = selecionadosIds.size;
-    if (count > 0) { btn.disabled = false; btn.style.background = '#dc3545'; btn.innerHTML = `Excluir Selecionados (${count})`; }
-    else { btn.disabled = true; btn.style.background = '#94a3b8'; btn.innerHTML = `Excluir Selecionados (0)`; }
+    if (count > 0) { btn.disabled = false; btn.style.background = '#dc3545'; btn.innerHTML = `🗑️ Excluir Selecionados (${count})`; }
+    else { btn.disabled = true; btn.style.background = '#94a3b8'; btn.innerHTML = `🗑️ Excluir Selecionados (0)`; }
 }
 function excluirSelecionados() {
-    if (selecionadosIds.size === 0 || !confirm(`Excluir os ${selecionadosIds.size} contratos selecionados?`)) return;
-    mostrarStatus(`Excluindo...`, 'info');
+    if (selecionadosIds.size === 0 || !confirm(`⚠️ Excluir os ${selecionadosIds.size} contratos selecionados?`)) return;
+    mostrarStatus(`🗑️ Excluindo...`, 'info');
 
     const contratosExcluidos = [...selecionadosIds].map(id => dados.find(d => d.id === id)).filter(Boolean);
 
@@ -709,25 +723,25 @@ function excluirSelecionados() {
         contratosExcluidos.forEach(c => {
             registrarHistorico(c.id, c.contrato, 'CONTRATO EXCLUÍDO', c.contrato, 'Removido do sistema');
         });
-        selecionadosIds.clear(); document.getElementById('checkAll').checked = false; atualizarBotaoExclusao(); popularFiltros(); aplicarFiltros(); mostrarStatus('Excluídos!');
-    }).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+        selecionadosIds.clear(); document.getElementById('checkAll').checked = false; atualizarBotaoExclusao(); popularFiltros(); popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus('✅ Excluídos!');
+    }).catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
 }
 
 function excluirContrato(id) {
     const item = dados.find(d => d.id === id); if (!item) return;
-    document.getElementById('modalTitle').textContent = 'Excluir Contrato';
+    document.getElementById('modalTitle').textContent = '⚠️ Excluir Contrato';
     document.getElementById('modalMessage').innerHTML = `Excluir <strong>${item.contrato}</strong> (${item.contratada})?`;
     const btn = document.getElementById('btnConfirmAction');
-    btn.textContent = 'Excluir'; btn.onclick = () => confirmarExclusao(id);
+    btn.textContent = '🗑️ Excluir'; btn.onclick = () => confirmarExclusao(id);
     document.getElementById('modalConfirm').classList.add('open');
 }
 function confirmarExclusao(id) {
-    fecharModal(); mostrarStatus('Excluindo...', 'info');
+    fecharModal(); mostrarStatus('🗑️ Excluindo...', 'info');
     const item = dados.find(d => d.id === id);
     database.ref(`${REF_CONTRATOS}/${id}`).remove().then(() => {
-        dados = dados.filter(d => d.id !== id); selecionadosIds.delete(id); atualizarBotaoExclusao(); popularFiltros(); aplicarFiltros(); mostrarStatus('Excluído!');
+        dados = dados.filter(d => d.id !== id); selecionadosIds.delete(id); atualizarBotaoExclusao(); popularFiltros(); popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus('✅ Excluído!');
         if (item) registrarHistorico(id, item.contrato, 'CONTRATO EXCLUÍDO', item.contrato, 'Removido do sistema');
-    }).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+    }).catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
 }
 function fecharModal() { document.getElementById('modalConfirm').classList.remove('open'); }
 
@@ -735,14 +749,14 @@ function fecharModal() { document.getElementById('modalConfirm').classList.remov
    ADICIONAR CONTRATO
    ============================================================ */
 function abrirModalAdicionar() {
-    ['addUL', 'addContrato', 'addBR', 'addServico', 'addFiscal', 'addContratada', 'addKM', 'addVigencia', 'addServicos', 'addUltimaMedLancada', 'addMesUltimaMedLancada', 'addUltimaMedPaga', 'addMesUltimaMedPaga', 'addSaldoEmpenho'].forEach(id => document.getElementById(id).value = '');
+    ['addUL', 'addContrato', 'addBR', 'addServico', 'addFiscal', 'addContratada', 'addKM', 'addVigencia', 'addServicos', 'addUltimaMedLancada', 'addMesUltimaMedLancada', 'addUltimaMedPaga', 'addMesUltimaMedPaga', 'addSaldoEmpenho', 'addValorTotal'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('addSituacao').value = 'Ativo';
     document.getElementById('modalAdicionar').classList.add('open');
 }
 function fecharModalAdicionar() { document.getElementById('modalAdicionar').classList.remove('open'); }
 function confirmarAdicionar() {
     const ul = document.getElementById('addUL').value.trim(), contrato = document.getElementById('addContrato').value.trim();
-    if (!ul || !contrato) { alert('Preencha UL e Contrato'); return; }
+    if (!ul || !contrato) { alert('⚠️ Preencha UL e Contrato'); return; }
 
     const novo = {
         id: 'c_' + Date.now(), ul, contrato,
@@ -759,6 +773,7 @@ function confirmarAdicionar() {
         ultimaMedPaga: parseInt(document.getElementById('addUltimaMedPaga').value) || 0,
         mesUltimaMedPaga: document.getElementById('addMesUltimaMedPaga').value.trim(),
         saldoEmpenho: parseNumero(document.getElementById('addSaldoEmpenho').value),
+        valorTotal: parseNumero(document.getElementById('addValorTotal').value),
         mensal: MESES.reduce((acc, m) => { acc[m] = 0; return acc; }, {})
     };
 
@@ -766,9 +781,9 @@ function confirmarAdicionar() {
         .then(() => {
             dados.push(novo);
             registrarHistorico(novo.id, novo.contrato, 'CONTRATO CRIADO', '', 'Adicionado ao sistema');
-            fecharModalAdicionar(); popularFiltros(); aplicarFiltros(); mostrarStatus('Adicionado!');
+            fecharModalAdicionar(); popularFiltros(); popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus('✅ Adicionado!');
         })
-        .catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+        .catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
 }
 
 /* ============================================================
@@ -808,14 +823,14 @@ function atualizarPreviewMes() {
     const [ano, mes] = input.value.split('-');
     if (MESES.includes(input.value)) {
         preview.style.display = 'none';
-        erro.textContent = `O mês ${mes}/${ano} já existe na tabela.`;
+        erro.textContent = `❌ O mês ${mes}/${ano} já existe na tabela.`;
         erro.style.display = 'block';
         return;
     }
 
     const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     const nomeMes = meses[parseInt(mes) - 1];
-    preview.innerHTML = `Será criada a coluna <strong>${nomeMes}/${ano}</strong> com valor <strong>0,00</strong> para todos os <strong>${dados.length}</strong> contratos.`;
+    preview.innerHTML = `📅 Será criada a coluna <strong>${nomeMes}/${ano}</strong> com valor <strong>0,00</strong> para todos os <strong>${dados.length}</strong> contratos.`;
     preview.style.display = 'block';
 }
 
@@ -829,12 +844,12 @@ function confirmarAdicionarMes() {
     const valor = input.value;
 
     if (!valor) {
-        erro.textContent = 'Selecione um mês/ano.';
+        erro.textContent = '❌ Selecione um mês/ano.';
         erro.style.display = 'block';
         return;
     }
     if (MESES.includes(valor)) {
-        erro.textContent = `O mês ${valor} já existe.`;
+        erro.textContent = `❌ O mês ${valor} já existe.`;
         erro.style.display = 'block';
         return;
     }
@@ -854,11 +869,11 @@ function confirmarAdicionarMes() {
         registrarHistorico('GLOBAL', 'TODOS', 'MÊS ADICIONADO', '', `${valor} adicionado com valor 0,00`);
         fecharModalAdicionarMes();
         aplicarFiltros();
-        mostrarStatus(`Mês ${valor} adicionado!`);
+        mostrarStatus(`✅ Mês ${valor} adicionado!`);
     }).catch(err => {
         MESES = MESES.filter(m => m !== valor);
         MESES_VISIVEIS = [...MESES];
-        mostrarStatus('Erro: ' + err.message, 'erro');
+        mostrarStatus('❌ Erro: ' + err.message, 'erro');
     });
 }
 
@@ -868,7 +883,7 @@ function confirmarAdicionarMes() {
 function ativarModoEdicao() {
     modoEdicao = !modoEdicao;
     const btn = document.getElementById('btnEditar');
-    btn.textContent = modoEdicao ? 'Desativar Edição' : 'Modo Edição';
+    btn.textContent = modoEdicao ? '🔒 Desativar Edição' : '✏️ Modo Edição';
     btn.style.background = modoEdicao ? '#2c7a30' : '#e9a23b';
     btn.style.color = modoEdicao ? 'white' : '#1a1a1a';
 
@@ -876,30 +891,38 @@ function ativarModoEdicao() {
     if (btnMes) btnMes.style.display = modoEdicao ? 'inline-flex' : 'none';
 
     renderizarTabelaContratos(); renderizarTabelaMensal();
-    mostrarStatus(modoEdicao ? 'Edição ATIVADA — use "Adicionar Mês" para criar novas colunas' : 'Edição desativada', 'info');
+    mostrarStatus(modoEdicao ? '✏️ Edição ATIVADA — use "📅 Adicionar Mês" para criar novas colunas' : '🔒 Edição desativada', 'info');
 }
 
 function popularFiltros() {
     const ctrs = [...new Set(dados.map(d => d.contratada).filter(Boolean))].sort();
     const brs = [...new Set(dados.map(d => d.br).filter(Boolean))].sort();
     const servs = [...new Set(dados.map(d => d.servico).filter(Boolean))].sort();
+    const fiscais = [...new Set(dados.map(d => (d.fiscal || '').trim()).filter(Boolean))].sort();
 
     const selC = document.getElementById('filtroContratada');
     const selB = document.getElementById('filtroBR');
     const selS = document.getElementById('filtroServico');
+    const selF = document.getElementById('filtroFiscal');
 
     const ctrAt = selC.value, brAt = selB.value, servAt = selS.value;
+    const fiscAt = selF ? selF.value : 'todos';
 
     selC.innerHTML = '<option value="todas">Todas as Empresas</option>' + ctrs.map(c => `<option value="${c}">${c}</option>`).join('');
     selB.innerHTML = '<option value="todas">Todas</option>' + brs.map(b => `<option value="${b}">${b}</option>`).join('');
     selS.innerHTML = '<option value="todos">Todos os Serviços</option>' + servs.map(s => `<option value="${s}">${s}</option>`).join('');
 
+    if (selF) {
+        selF.innerHTML = '<option value="todos">Todos os Fiscais</option>' +
+            fiscais.map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+
     if (ctrs.includes(ctrAt)) selC.value = ctrAt;
     if (brs.includes(brAt)) selB.value = brAt;
     if (servs.includes(servAt)) selS.value = servAt;
+    if (selF && (fiscais.includes(fiscAt) || fiscAt === 'todos')) selF.value = fiscAt;
 }
 
-/* Calcula quais colunas de mês estão no intervalo de datas */
 function calcularMesesVisiveis() {
     const dtIni = document.getElementById('filtroDataInicio')?.value || '';
     const dtFim = document.getElementById('filtroDataFim')?.value || '';
@@ -926,6 +949,7 @@ function atualizarCardsUL() {
     const ctr = document.getElementById('filtroContratada').value;
     const br = document.getElementById('filtroBR').value;
     const serv = document.getElementById('filtroServico').value;
+    const fisc = document.getElementById('filtroFiscal')?.value || 'todos';
     grid.innerHTML = '';
 
     uls.forEach(u => {
@@ -935,24 +959,25 @@ function atualizarCardsUL() {
             if (ctr !== 'todas' && d.contratada !== ctr) return false;
             if (br !== 'todas' && !(d.br || '').includes(br)) return false;
             if (serv !== 'todos' && d.servico !== serv) return false;
+            if (fisc !== 'todos' && (d.fiscal || '').trim() !== fisc) return false;
             return true;
         });
         if (cs.length === 0) return;
 
         const tMen = cs.reduce((a, d) => a + MESES_VISIVEIS.reduce((s, m) => s + ((d.mensal && d.mensal[m]) || 0), 0), 0);
         const tSal = cs.reduce((a, d) => a + (d.saldoEmpenho || 0), 0);
+        const tTot = cs.reduce((a, d) => a + (d.valorTotal || 0), 0);
 
         const card = document.createElement('div');
         card.className = `ul-card ${ulAtivaFiltro === u ? 'ativo' : ''}`;
         card.onclick = () => { ulAtivaFiltro = (ulAtivaFiltro === u) ? 'todas' : u; aplicarFiltros(); };
-        const nMes = MESES_VISIVEIS.length || 1;
         card.innerHTML = `
             <div class="ul-card-title">${u} <span>${cs.length} contratos</span></div>
             <div class="ul-card-info">
-                <div class="ul-info-row"><span>Total no período</span><strong>${formatarMoeda(tMen)}</strong></div>
-                <div class="ul-info-row"><span>Média por mês</span><strong>${formatarMoeda(tMen / nMes)}</strong></div>
+                <div class="ul-info-row"><span>Total Mensal:</span><strong>${formatarMoedaCurta(tMen)}</strong></div>
+                <div class="ul-info-row"><span>Valor Total:</span><strong>${formatarMoedaCurta(tTot)}</strong></div>
             </div>
-            <div class="ul-info-saldo"><div class="label">Saldo Empenho</div><div class="value">${formatarMoeda(tSal)}</div></div>`;
+            <div class="ul-info-saldo"><div class="label">Saldo Empenho</div><div class="value">${formatarMoedaCurta(tSal)}</div></div>`;
         grid.appendChild(card);
     });
 }
@@ -962,6 +987,7 @@ function aplicarFiltros() {
     const ctr = document.getElementById('filtroContratada').value;
     const br = document.getElementById('filtroBR').value;
     const serv = document.getElementById('filtroServico').value;
+    const fisc = document.getElementById('filtroFiscal')?.value || 'todos';
 
     calcularMesesVisiveis();
 
@@ -971,8 +997,15 @@ function aplicarFiltros() {
         if (ctr !== 'todas' && item.contratada !== ctr) return false;
         if (br !== 'todas' && !(item.br || '').includes(br)) return false;
         if (serv !== 'todos' && item.servico !== serv) return false;
+        if (fisc !== 'todos' && (item.fiscal || '').trim() !== fisc) return false;
         return true;
     });
+
+    if (ordenacaoContratos.campo) {
+        const dir = ordenacaoContratos.direcao === 'asc' ? 1 : -1;
+        dadosFiltrados.sort((a, b) => compararPorCampo(a, b, ordenacaoContratos.campo) * dir);
+    }
+
     atualizarCardsUL();
     renderizarTabelaContratos();
     renderizarTabelaMensal();
@@ -985,8 +1018,12 @@ function limparFiltros() {
     document.getElementById('filtroContratada').value = 'todas';
     document.getElementById('filtroBR').value = 'todas';
     document.getElementById('filtroServico').value = 'todos';
+    const selF = document.getElementById('filtroFiscal');
+    if (selF) selF.value = 'todos';
     document.getElementById('filtroDataInicio').value = '';
     document.getElementById('filtroDataFim').value = '';
+    ordenacaoContratos = { campo: null, direcao: 'asc' };
+    atualizarIndicadoresOrdenacao();
     aplicarFiltros();
 }
 
@@ -994,28 +1031,31 @@ function atualizarKPI() {
     const b = dadosFiltrados;
     const tSal = b.reduce((a, d) => a + (d.saldoEmpenho || 0), 0);
     const tMen = b.reduce((a, d) => a + MESES_VISIVEIS.reduce((s, m) => s + ((d.mensal && d.mensal[m]) || 0), 0), 0);
+    const tTot = b.reduce((a, d) => a + (d.valorTotal || 0), 0);
 
     const periodo = MESES_VISIVEIS.length > 0
         ? `${MESES_VISIVEIS[0]} → ${MESES_VISIVEIS[MESES_VISIVEIS.length - 1]}`
         : 'sem meses no intervalo';
 
-    const nMes = MESES_VISIVEIS.length || 1;
     document.getElementById('totalSelecionado').innerHTML = `
-        <span>Contratos: <strong>${b.length}</strong></span>
-        <span title="Período filtrado: ${periodo}">Total no período: <strong>${formatarMoeda(tMen)}</strong></span>
-        <span title="Total no período dividido pelo número de meses exibidos">Média por mês: <strong>${formatarMoeda(tMen / nMes)}</strong></span>
-        <span style="color:#4ade80;">Saldo Empenho: <strong>${formatarMoeda(tSal)}</strong></span>`;
+        <span>📋 Contratos: <strong>${b.length}</strong></span>
+        <span title="Período filtrado: ${periodo}">📅 Mensal: <strong>${formatarMoeda(tMen)}</strong></span>
+        <span>🎯 Valor Total: <strong>${formatarMoeda(tTot)}</strong></span>
+        <span style="color:#4ade80;">🛡️ Saldo Empenho: <strong>${formatarMoeda(tSal)}</strong></span>`;
 }
 
 /* ============================================================
    TABELAS
    ============================================================ */
 function renderizarTabelaContratos() {
+    atualizarIndicadoresOrdenacao();
     const tbody = document.getElementById('tabelaContratosBody');
     tbody.innerHTML = '';
+
     if (dadosFiltrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:20px;">Nenhum registro</td></tr>';
-        atualizarBotaoExclusao(); return;
+        tbody.innerHTML = '<tr><td colspan="18" style="text-align:center;padding:20px;">Nenhum registro</td></tr>';
+        atualizarBotaoExclusao();
+        return;
     }
 
     dadosFiltrados.forEach(d => {
@@ -1060,13 +1100,21 @@ function renderizarTabelaContratos() {
         row.insertCell(14).innerHTML = `<input type="text" value="${d.mesUltimaMedPaga || ''}" ${readonly} class="${editClass}" onchange="atualizarCampo('${d.id}','mesUltimaMedPaga',this.value)" style="width:80px;" placeholder="mai/26">`;
 
         const cSal = row.insertCell(15);
-        cSal.style.background = '#e8f5e9'; cSal.style.fontWeight = 'bold'; cSal.style.color = '#1b5e20';
+        cSal.style.background = '#e8f5e9';
+        cSal.style.fontWeight = 'bold';
+        cSal.style.color = '#1b5e20';
         cSal.innerHTML = `<input type="text" value="${formatarNumeroInput(d.saldoEmpenho)}" ${readonly} class="${editClass}" onchange="atualizarCampoNum('${d.id}','saldoEmpenho',this.value)" style="width:110px; font-weight:bold; color:#1b5e20; border-color:#81c784;">`;
 
-        row.insertCell(16).innerHTML = `
-            <button class="acao-btn acao-btn-view" onclick="verDetalhes('${d.id}')" title="Ver detalhes do contrato">Ver</button>
-            <button class="btn-historico" onclick="abrirModalHistorico('${d.contrato}')" title="Ver histórico de alterações">Histórico</button>
-            <button class="acao-btn acao-btn-del" onclick="excluirContrato('${d.id}')" title="Excluir contrato">Excluir</button>`;
+        const cTot = row.insertCell(16);
+        cTot.style.background = '#eff6ff';
+        cTot.style.fontWeight = 'bold';
+        cTot.style.color = '#1e40af';
+        cTot.innerHTML = `<input type="text" value="${formatarNumeroInput(d.valorTotal || 0)}" ${readonly} class="${editClass}" onchange="atualizarCampoNum('${d.id}','valorTotal',this.value)" style="width:110px; font-weight:bold; color:#1e40af; border-color:#93c5fd;">`;
+
+        row.insertCell(17).innerHTML = `
+            <button class="acao-btn acao-btn-view" onclick="verDetalhes('${d.id}')" title="Ver">👁️</button>
+            <button class="btn-historico" onclick="abrirModalHistorico('${d.contrato}')" title="Ver histórico">📜</button>
+            <button class="acao-btn acao-btn-del" onclick="excluirContrato('${d.id}')" title="Excluir">🗑️</button>`;
     });
 
     atualizarBotaoExclusao();
@@ -1076,16 +1124,12 @@ function renderizarTabelaContratos() {
 function renderizarTabelaMensal() {
     const thead = document.getElementById('tabelaMensalHead');
     const tbody = document.getElementById('tabelaMensalBody');
-    const tfoot = document.getElementById('tabelaMensalFoot');
     const mesesInfo = document.getElementById('mesesInfo');
 
     let headHtml = '<th class="contrato-cell">Contrato</th><th>UL</th>';
-    let anoAnterior = '';
     MESES_VISIVEIS.forEach(m => {
-        const r = rotuloMes(m);
-        const novoAno = r.ano !== anoAnterior ? ' inicio-ano' : '';
-        anoAnterior = r.ano;
-        headHtml += `<th class="mes-col${novoAno}" title="${r.nome}/${r.ano}"><span class="mes-nome">${r.nome}</span><span class="mes-ano">${r.ano}</span></th>`;
+        const { nome, ano } = rotuloMes(m);
+        headHtml += `<th class="mes-col"><span class="mes-nome">${nome}</span><span class="mes-ano">${ano}</span></th>`;
     });
     headHtml += '<th>Total</th>';
     thead.innerHTML = headHtml;
@@ -1093,17 +1137,16 @@ function renderizarTabelaMensal() {
     if (mesesInfo) {
         const total = MESES_VISIVEIS.length;
         if (total === 0) {
-            mesesInfo.textContent = 'Nenhum mês no intervalo selecionado';
+            mesesInfo.textContent = '⚠️ Nenhum mês no intervalo selecionado';
         } else {
             mesesInfo.textContent = `${total} ${total === 1 ? 'mês' : 'meses'} • ${MESES_VISIVEIS[0]} a ${MESES_VISIVEIS[total - 1]}`;
         }
     }
 
     tbody.innerHTML = '';
-    if (tfoot) tfoot.innerHTML = '';
 
     if (MESES_VISIVEIS.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:20px;color:#dc3545;">Nenhum mês dentro do intervalo selecionado. Ajuste as datas.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:20px;color:#dc3545;">⚠️ Nenhum mês dentro do intervalo selecionado. Ajuste as datas.</td></tr>`;
         return;
     }
 
@@ -1114,63 +1157,22 @@ function renderizarTabelaMensal() {
 
     dadosFiltrados.forEach(d => {
         const row = tbody.insertRow();
-        row.dataset.id = d.id;
         const readonly = modoEdicao ? '' : 'readonly';
         const cC = row.insertCell(0);
         cC.className = 'contrato-cell';
         cC.innerHTML = `<strong>${d.contrato}</strong><small>${(d.contratada || '').substring(0, 22)}${(d.contratada || '').length > 22 ? '...' : ''}</small>`;
         row.insertCell(1).innerHTML = d.ul || '-';
 
+        let total = 0;
         MESES_VISIVEIS.forEach(m => {
             const v = (d.mensal && d.mensal[m]) || 0;
-            const r = rotuloMes(m);
-            const td = row.insertCell();
-            td.dataset.mes = m;
-            td.title = `${d.contrato} • ${r.nome}/${r.ano}: ${formatarMoeda(v)}`;
-            td.innerHTML = `<input type="text" value="${formatarNumeroInput(v)}" ${readonly} onchange="atualizarMensal('${d.id}','${m}',this.value)" placeholder="0,00">`;
+            total += v;
+            row.insertCell().innerHTML = `<input type="text" value="${formatarNumeroInput(v)}" ${readonly} onchange="atualizarMensal('${d.id}','${m}',this.value)" placeholder="0,00">`;
         });
         const cT = row.insertCell();
         cT.className = 'total-col';
-        pintarLinhaMensal(row, d);
+        cT.innerHTML = formatarMoeda(total);
     });
-
-    renderizarRodapeMensal();
-}
-
-/* Atualiza classes (zero/negativo), barra proporcional e total de UMA linha da tabela mensal */
-function pintarLinhaMensal(row, d) {
-    const valores = MESES_VISIVEIS.map(m => (d.mensal && d.mensal[m]) || 0);
-    const maxLinha = Math.max(...valores.map(Math.abs), 0);
-    let total = 0;
-    MESES_VISIVEIS.forEach((m, i) => {
-        const v = valores[i];
-        total += v;
-        const td = row.querySelector(`td[data-mes="${m}"]`);
-        if (!td) return;
-        td.classList.toggle('valor-zero', v === 0);
-        td.classList.toggle('valor-negativo', v < 0);
-        td.style.setProperty('--p', maxLinha > 0 ? Math.round((Math.abs(v) / maxLinha) * 100) : 0);
-        const r = rotuloMes(m);
-        td.title = `${d.contrato} • ${r.nome}/${r.ano}: ${formatarMoeda(v)}`;
-    });
-    const cT = row.cells[row.cells.length - 1];
-    cT.textContent = formatarMoeda(total);
-    cT.title = `Total no período: ${formatarMoeda(total)}`;
-}
-
-/* Linha fixa de rodapé com o total de cada mês (considera os filtros ativos) */
-function renderizarRodapeMensal() {
-    const tfoot = document.getElementById('tabelaMensalFoot');
-    if (!tfoot) return;
-    let totalGeral = 0;
-    let html = '<tr><td class="contrato-cell">Total do mês</td><td></td>';
-    MESES_VISIVEIS.forEach(m => {
-        const t = dadosFiltrados.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0);
-        totalGeral += t;
-        html += `<td class="${t === 0 ? 'valor-zero' : ''}" title="${formatarMoeda(t)}">${formatarNumeroInput(t)}</td>`;
-    });
-    html += `<td class="total-col" title="${formatarMoeda(totalGeral)}">${formatarMoeda(totalGeral)}</td></tr>`;
-    tfoot.innerHTML = html;
 }
 
 /* ============================================================
@@ -1215,13 +1217,12 @@ function atualizarMensal(id, mes, valor) {
     item.mensal[mes] = novo;
     registrarHistorico(id, item.contrato, `mensal.${mes}`, antigo, novo);
 
-    const linha = document.querySelector(`#tabelaMensalBody tr[data-id="${id}"]`);
-    if (linha) {
-        const inp = linha.querySelector(`td[data-mes="${mes}"] input`);
-        if (inp) inp.value = formatarNumeroInput(novo);
-        pintarLinhaMensal(linha, item);
-    }
-    renderizarRodapeMensal();
+    const total = MESES_VISIVEIS.reduce((s, m) => s + ((item.mensal && item.mensal[m]) || 0), 0);
+    document.querySelectorAll('#tabelaMensalBody tr').forEach(row => {
+        if (row.cells[0] && row.cells[0].textContent.includes(item.contrato)) {
+            row.cells[row.cells.length - 1].innerHTML = formatarMoeda(total);
+        }
+    });
     atualizarKPI();
     atualizarCardsUL();
     salvarItemFirebase(id);
@@ -1233,7 +1234,7 @@ function verDetalhes(id) {
     const periodo = MESES_VISIVEIS.length > 0
         ? `${MESES_VISIVEIS[0]} a ${MESES_VISIVEIS[MESES_VISIVEIS.length - 1]}`
         : 'sem meses no intervalo';
-    alert(`CONTRATO: ${item.contrato}\nUL: ${item.ul}\nBR: ${item.br}\nKM: ${item.km || '-'}\nServiço: ${item.servico}\nContratada: ${item.contratada}\nFiscal: ${item.fiscal || '-'}\nSituação: ${item.situacao || 'N/I'}\nVigência: ${item.vigencia || '-'}\nServiços: ${item.servicos || '-'}\nÚlt. Med. Lançada: ${item.ultimaMedLancada || '-'} (${item.mesUltimaMedLancada || '-'})\nÚlt. Med. Paga: ${item.ultimaMedPaga || '-'} (${item.mesUltimaMedPaga || '-'})\nSaldo Empenho: ${formatarMoeda(item.saldoEmpenho)}\nTotal no período (${periodo}): ${formatarMoeda(total)}`);
+    alert(`📋 CONTRATO: ${item.contrato}\n🏢 UL: ${item.ul}\n🛣️ BR: ${item.br}\n📍 KM: ${item.km || '-'}\n📝 Serviço: ${item.servico}\n🏗️ Contratada: ${item.contratada}\n👤 Fiscal: ${item.fiscal || '-'}\n📌 Situação: ${item.situacao || 'N/I'}\n📅 Vigência: ${item.vigencia || '-'}\n📅 Serviços: ${item.servicos || '-'}\n🔢 Últ. Med. Lançada: ${item.ultimaMedLancada || '-'} (${item.mesUltimaMedLancada || '-'})\n🔢 Últ. Med. Paga: ${item.ultimaMedPaga || '-'} (${item.mesUltimaMedPaga || '-'})\n💰 Valor Total: ${formatarMoeda(item.valorTotal || 0)}\n🛡️ Saldo Empenho: ${formatarMoeda(item.saldoEmpenho)}\n📊 Total no período (${periodo}): ${formatarMoeda(total)}`);
 }
 
 /* ============================================================
@@ -1265,13 +1266,13 @@ function carregarMedicoesSEI() {
     database.ref(REF_MEDICOES).once('value').then(snapshot => {
         const val = snapshot.val();
         medicoesSEI = val ? Object.values(val) : [];
-        popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('Medições carregadas');
-    }).catch(() => mostrarStatus('Erro ao carregar medições', 'erro'));
+        popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('📋 Medições carregadas');
+    }).catch(() => mostrarStatus('❌ Erro ao carregar medições', 'erro'));
 }
 
 function salvarMedicoesSEI(silencioso) {
-    if (!silencioso) mostrarStatus('Salvando medições...', 'info');
-    database.ref(REF_MEDICOES).set(medicoesSEI).then(() => mostrarStatus('Medições salvas')).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+    if (!silencioso) mostrarStatus('💾 Salvando medições...', 'info');
+    database.ref(REF_MEDICOES).set(medicoesSEI).then(() => mostrarStatus('✅ Medições salvas')).catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
 }
 
 function popularFiltroContratoMedicoes() {
@@ -1303,7 +1304,7 @@ function renderizarMedicoesSEI() {
 
     if (medicoesFiltradas.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b;">Nenhuma medição encontrada.</td></tr>`;
-        if (stats) stats.innerHTML = '0 medições'; return;
+        if (stats) stats.innerHTML = '📋 0 medições'; return;
     }
 
     const grupos = {};
@@ -1315,7 +1316,7 @@ function renderizarMedicoesSEI() {
         const exp = contratosExpandidos.has(contrato);
         html += `<tr class="grupo-contrato" onclick="toggleGrupoContrato('${contrato}')">
             <td colspan="5" style="background:#1e293b;color:white;font-weight:600;cursor:pointer;padding:10px 12px;">
-                <span style="margin-right:8px;">${exp ? '▼' : '▶'}</span> Contrato <strong>${contrato}</strong>
+                <span style="margin-right:8px;">${exp ? '▼' : '▶'}</span> 📄 Contrato <strong>${contrato}</strong>
                 <span style="float:right;font-weight:400;font-size:12px;opacity:0.8;">${itens.length} ${itens.length === 1 ? 'medição' : 'medições'}</span>
             </td></tr>`;
         if (exp) {
@@ -1324,9 +1325,9 @@ function renderizarMedicoesSEI() {
                 html += `<tr class="linha-medicao">
                     <td style="padding:6px 10px;text-align:center;font-weight:600;color:#4496CB;">${contrato}</td>
                     <td style="padding:6px 10px;text-align:center;font-weight:600;">${m.numMedicao || '-'}</td>
-                    <td style="padding:6px 10px;"><div style="display:flex;align-items:center;gap:6px;justify-content:space-between;"><span style="font-family:monospace;font-size:12px;">${m.procPagamento || '-'}</span>${m.procPagamento ? `<button class="btn-copiar" onclick="event.stopPropagation();copiarProcesso('${m.procPagamento}')" title="Copiar processo">Copiar</button>` : ''}</div></td>
-                    <td style="padding:6px 10px;"><div style="display:flex;align-items:center;gap:6px;justify-content:space-between;"><span style="font-family:monospace;font-size:12px;">${m.procSuporte || '-'}</span>${m.procSuporte ? `<button class="btn-copiar" onclick="event.stopPropagation();copiarProcesso('${m.procSuporte}')" title="Copiar processo">Copiar</button>` : ''}</div></td>
-                    <td style="padding:6px 10px;text-align:center;"><button class="acao-btn acao-btn-view" onclick="event.stopPropagation();abrirModalEdicaoMedicao('${id}')" title="Editar medição">Editar</button></td>
+                    <td style="padding:6px 10px;"><div style="display:flex;align-items:center;gap:6px;justify-content:space-between;"><span style="font-family:monospace;font-size:12px;">${m.procPagamento || '-'}</span>${m.procPagamento ? `<button class="btn-copiar" onclick="event.stopPropagation();copiarProcesso('${m.procPagamento}')" title="Copiar processo">📋</button>` : ''}</div></td>
+                    <td style="padding:6px 10px;"><div style="display:flex;align-items:center;gap:6px;justify-content:space-between;"><span style="font-family:monospace;font-size:12px;">${m.procSuporte || '-'}</span>${m.procSuporte ? `<button class="btn-copiar" onclick="event.stopPropagation();copiarProcesso('${m.procSuporte}')" title="Copiar processo">📋</button>` : ''}</div></td>
+                    <td style="padding:6px 10px;text-align:center;"><button class="acao-btn acao-btn-view" onclick="event.stopPropagation();abrirModalEdicaoMedicao('${id}')" title="Editar">✏️</button></td>
                 </tr>`;
             });
         }
@@ -1334,21 +1335,21 @@ function renderizarMedicoesSEI() {
     tbody.innerHTML = html;
     if (stats) {
         const tot = new Set(medicoesFiltradas.map(m => m.contrato)).size;
-        stats.innerHTML = `<strong>${medicoesFiltradas.length}</strong> medições em <strong>${tot}</strong> contrato${tot > 1 ? 's' : ''}`;
+        stats.innerHTML = `📋 <strong>${medicoesFiltradas.length}</strong> medições em <strong>${tot}</strong> contrato${tot > 1 ? 's' : ''}`;
     }
 }
 
 function copiarProcesso(numero) {
     if (!numero) return;
     if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(numero).then(() => mostrarStatus('Copiado')).catch(() => fallbackCopiar(numero));
+        navigator.clipboard.writeText(numero).then(() => mostrarStatus('📋 Copiado')).catch(() => fallbackCopiar(numero));
     } else fallbackCopiar(numero);
 }
 function fallbackCopiar(texto) {
     const ta = document.createElement('textarea');
     ta.value = texto; ta.style.position = 'fixed'; ta.style.left = '-9999px';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); mostrarStatus('Copiado'); } catch (e) { alert('Selecione manualmente: ' + texto); }
+    try { document.execCommand('copy'); mostrarStatus('📋 Copiado'); } catch (e) { alert('Selecione manualmente: ' + texto); }
     document.body.removeChild(ta);
 }
 
@@ -1361,16 +1362,16 @@ function excluirMedicao(id) {
     const idx = medicoesSEI.findIndex(m => (m._id || m.id) === id);
     if (idx === -1) return;
     const rem = medicoesSEI.splice(idx, 1)[0];
-    database.ref(`${REF_MEDICOES}/${id}`).remove().then(() => { popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('Excluída'); })
-        .catch(err => { medicoesSEI.push(rem); mostrarStatus('Erro: ' + err.message, 'erro'); });
+    database.ref(`${REF_MEDICOES}/${id}`).remove().then(() => { popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('✅ Excluída'); })
+        .catch(err => { medicoesSEI.push(rem); mostrarStatus('❌ Erro: ' + err.message, 'erro'); });
 }
 
 function abrirModalMedicao() {
     idMedicaoEmEdicao = null;
-    document.querySelector('#modalMedicao .modal-header h3').innerHTML = 'Adicionar Medição SEI';
+    document.querySelector('#modalMedicao .modal-header h3').innerHTML = '➕ Adicionar Medição SEI';
     document.querySelector('#modalMedicao .modal-footer').innerHTML = `
         <button class="toolbar-btn" onclick="fecharModalMedicao()">Cancelar</button>
-        <button class="toolbar-btn" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">Adicionar</button>`;
+        <button class="toolbar-btn" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">✅ Adicionar</button>`;
     const sel = document.getElementById('addMedContrato'); if (!sel) return;
     sel.innerHTML = '<option value="">Selecione...</option>' + [...new Set(dados.map(d => d.contrato).filter(Boolean))].sort().map(c => `<option value="${c}">${c}</option>`).join('');
     document.getElementById('addMedNumero').value = '';
@@ -1385,14 +1386,14 @@ function confirmarAdicionarMedicao() {
     const num = document.getElementById('addMedNumero').value.trim();
     const pPag = document.getElementById('addMedProcPag').value.trim();
     const pSup = document.getElementById('addMedProcSup').value.trim();
-    if (!ctr || !num) { alert('Preencha Contrato e Número'); return; }
+    if (!ctr || !num) { alert('⚠️ Preencha Contrato e Número'); return; }
 
     if (idMedicaoEmEdicao) {
         const med = medicoesSEI.find(m => (m._id || m.id) === idMedicaoEmEdicao);
         if (!med) return;
         Object.assign(med, { contrato: ctr, numMedicao: num, procPagamento: pPag, procSuporte: pSup });
         database.ref(`${REF_MEDICOES}/${idMedicaoEmEdicao}`).set(med).then(() => {
-            fecharModalMedicao(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('Medição atualizada');
+            fecharModalMedicao(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('✅ Medição atualizada');
         });
     } else {
         const nova = {
@@ -1402,7 +1403,7 @@ function confirmarAdicionarMedicao() {
         };
         medicoesSEI.push(nova);
         database.ref(`${REF_MEDICOES}/${nova._id}`).set(nova).then(() => {
-            fecharModalMedicao(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('Medição adicionada');
+            fecharModalMedicao(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('✅ Medição adicionada');
         });
     }
 }
@@ -1411,11 +1412,11 @@ function abrirModalEdicaoMedicao(id) {
     const med = medicoesSEI.find(m => (m._id || m.id) === id);
     if (!med) return;
     idMedicaoEmEdicao = id;
-    document.querySelector('#modalMedicao .modal-header h3').innerHTML = 'Editar Medição SEI';
+    document.querySelector('#modalMedicao .modal-header h3').innerHTML = '✏️ Editar Medição SEI';
     document.querySelector('#modalMedicao .modal-footer').innerHTML = `
         <button class="toolbar-btn" onclick="fecharModalMedicao()">Cancelar</button>
-        <button class="toolbar-btn" onclick="excluirMedicao('${id}')" style="background:#dc3545;color:white;">Excluir</button>
-        <button class="toolbar-btn" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">Salvar</button>`;
+        <button class="toolbar-btn" onclick="excluirMedicao('${id}')" style="background:#dc3545;color:white;">🗑️ Excluir</button>
+        <button class="toolbar-btn" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">✅ Salvar</button>`;
     const sel = document.getElementById('addMedContrato');
     sel.innerHTML = '<option value="">Selecione...</option>' + [...new Set(dados.map(d => d.contrato).filter(Boolean))].sort().map(c => `<option value="${c}" ${c === med.contrato ? 'selected' : ''}>${c}</option>`).join('');
     document.getElementById('addMedNumero').value = med.numMedicao || '';
@@ -1438,7 +1439,7 @@ function handleFileMedicoes(event) {
     if (!file) return;
     const info = document.getElementById('infoUploadMedicoes');
     info.style.display = 'block';
-    info.innerHTML = `Lendo ${file.name}...`;
+    info.innerHTML = `⏳ Lendo ${file.name}...`;
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -1449,7 +1450,7 @@ function handleFileMedicoes(event) {
             if (!aba) {
                 const similar = workbook.SheetNames.find(n => n.toLowerCase().includes('medi'));
                 if (similar) aba = workbook.Sheets[similar];
-                else { info.innerHTML = `Aba "${XLSX_CONFIG_MEDICOES.aba}" não encontrada.`; return; }
+                else { info.innerHTML = `❌ Aba "${XLSX_CONFIG_MEDICOES.aba}" não encontrada.`; return; }
             }
             const matriz = XLSX.utils.sheet_to_json(aba, { header: 1, defval: '' });
             const extraidas = [];
@@ -1466,8 +1467,8 @@ function handleFileMedicoes(event) {
                     procSuporte: String(linha[XLSX_CONFIG_MEDICOES.colProcSuporte] || '').trim()
                 });
             }
-            if (extraidas.length === 0) { info.innerHTML = `Nenhuma medição encontrada.`; return; }
-            info.innerHTML = `<strong>${extraidas.length} medições</strong> encontradas em <strong>${file.name}</strong>.`;
+            if (extraidas.length === 0) { info.innerHTML = `⚠️ Nenhuma medição encontrada.`; return; }
+            info.innerHTML = `✅ <strong>${extraidas.length} medições</strong> encontradas em <strong>${file.name}</strong>.`;
             const btn = document.getElementById('btnProcessarMedicoes');
             btn.disabled = false; btn.style.background = '#2c7a30';
             btn.onclick = () => {
@@ -1475,11 +1476,11 @@ function handleFileMedicoes(event) {
                 extraidas.forEach(m => { updates[`${REF_MEDICOES}/${m._id}`] = m; medicoesSEI.push(m); });
                 database.ref().update(updates).then(() => {
                     fecharModalUploadMedicoes(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes();
-                    mostrarStatus(`${extraidas.length} medições importadas`);
-                }).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
+                    mostrarStatus(`✅ ${extraidas.length} medições importadas`);
+                }).catch(err => mostrarStatus('❌ Erro: ' + err.message, 'erro'));
             };
         } catch (err) {
-            info.innerHTML = `Erro: ${err.message}`;
+            info.innerHTML = `❌ Erro: ${err.message}`;
         }
     };
     reader.readAsArrayBuffer(file);
@@ -1490,16 +1491,441 @@ function handleFileMedicoes(event) {
    ============================================================ */
 function irParaExecucao() {
     document.getElementById('secaoExecucao').style.display = 'block';
+    document.getElementById('secaoCurvaS').style.display = 'none';
     document.getElementById('secaoMedicoes').style.display = 'none';
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('.nav-btn[data-secao="execucao"]').classList.add('active');
 }
+function irParaCurvaS() {
+    document.getElementById('secaoExecucao').style.display = 'none';
+    document.getElementById('secaoCurvaS').style.display = 'block';
+    document.getElementById('secaoMedicoes').style.display = 'none';
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.nav-btn[data-secao="curvas"]').classList.add('active');
+    popularFiltrosCurvaS();
+    renderizarCurvaS();
+}
 function irParaMedicoes() {
     document.getElementById('secaoExecucao').style.display = 'none';
+    document.getElementById('secaoCurvaS').style.display = 'none';
     document.getElementById('secaoMedicoes').style.display = 'block';
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('.nav-btn[data-secao="medicoes"]').classList.add('active');
     if (medicoesSEI.length === 0) carregarMedicoesSEI();
+}
+
+/* ============================================================
+   CURVA S — DINÂMICA + META DE VALOR TOTAL
+   ============================================================ */
+function popularFiltrosCurvaS() {
+    const selC = document.getElementById('filtroCurvaContrato');
+    const selU = document.getElementById('filtroCurvaUL');
+    if (!selC || !selU) return;
+
+    const ctrs = [...new Set(dados.map(d => d.contrato).filter(Boolean))].sort();
+    const uls = [...new Set(dados.map(d => d.ul).filter(Boolean))].sort();
+
+    const cAt = selC.value, uAt = selU.value;
+
+    selC.innerHTML = '<option value="todos">Todos os Contratos</option>' + ctrs.map(c => `<option value="${c}">${c}</option>`).join('');
+    selU.innerHTML = '<option value="todas">Todas as ULs</option>' + uls.map(u => `<option value="${u}">${u}</option>`).join('');
+
+    if (ctrs.includes(cAt)) selC.value = cAt;
+    if (uls.includes(uAt)) selU.value = uAt;
+}
+
+function limparFiltrosCurvaS() {
+    document.getElementById('filtroCurvaContrato').value = 'todos';
+    document.getElementById('filtroCurvaUL').value = 'todas';
+    document.getElementById('curvaDataInicio').value = '';
+    document.getElementById('curvaDataFim').value = '';
+    const ex = document.getElementById('curvaExibirMeta');
+    if (ex) ex.value = 'sim';
+    renderizarCurvaS();
+}
+
+function obterMesesCurvaS() {
+    const dtIni = document.getElementById('curvaDataInicio')?.value || '';
+    const dtFim = document.getElementById('curvaDataFim')?.value || '';
+    if (!dtIni && !dtFim) return [...MESES];
+
+    const mesIni = dtIni ? dtIni.slice(0, 7) : null;
+    const mesFim = dtFim ? dtFim.slice(0, 7) : null;
+
+    return MESES.filter(m => {
+        if (mesIni && m < mesIni) return false;
+        if (mesFim && m > mesFim) return false;
+        return true;
+    });
+}
+
+function primeiroMesAtivoContrato(d, meses) {
+    for (let i = 0; i < meses.length; i++) {
+        if (((d.mensal && d.mensal[meses[i]]) || 0) > 0) return i;
+    }
+    return -1;
+}
+
+const CORES_CONTRATOS = [
+    '#0ea5e9', '#16a34a', '#e9a23b', '#7c3aed', '#dc3545',
+    '#0891b2', '#d97706', '#ec4899', '#14b8a6', '#8b5cf6',
+    '#f59e0b', '#ef4444', '#6366f1', '#84cc16', '#f97316'
+];
+
+function renderizarCurvaS() {
+    const ctrSel = document.getElementById('filtroCurvaContrato')?.value || 'todos';
+    const ulSel = document.getElementById('filtroCurvaUL')?.value || 'todas';
+    const exibirMeta = (document.getElementById('curvaExibirMeta')?.value || 'sim') === 'sim';
+    const mesesOriginais = obterMesesCurvaS();
+
+    if (mesesOriginais.length === 0) {
+        document.getElementById('kpiCurvaS').innerHTML = '<span>⚠️ Nenhum mês no período selecionado.</span>';
+        if (chartCurvaS) { chartCurvaS.destroy(); chartCurvaS = null; }
+        document.getElementById('tabelaCurvaSBody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#dc3545;">Nenhum mês no período.</td></tr>';
+        return;
+    }
+
+    const contratos = dados.filter(d => {
+        if (ctrSel !== 'todos' && d.contrato !== ctrSel) return false;
+        if (ulSel !== 'todas' && d.ul !== ulSel) return false;
+        return true;
+    });
+
+    /* MODO 1: Contrato único */
+    if (ctrSel !== 'todos' && contratos.length === 1) {
+        const d = contratos[0];
+        const idxInicio = primeiroMesAtivoContrato(d, mesesOriginais);
+        const meses = idxInicio >= 0 ? mesesOriginais.slice(idxInicio) : mesesOriginais;
+
+        const valoresMensais = meses.map(m => (d.mensal && d.mensal[m]) || 0);
+        let acc = 0;
+        const valoresAcumulados = valoresMensais.map(v => { acc += v; return acc; });
+
+        const totalExecutado = acc;
+        const valorTotal = d.valorTotal || 0;
+        const saldoEmpenho = d.saldoEmpenho || 0;
+        const pctExecTotal = valorTotal > 0 ? (totalExecutado / valorTotal) * 100 : 0;
+
+        document.getElementById('kpiCurvaS').innerHTML = `
+            <span>📋 Contrato: <strong>${d.contrato}</strong></span>
+            <span>📍 Início Execução: <strong>${meses[0] || '-'}</strong></span>
+            <span>💰 Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
+            <span>🎯 Valor Total: <strong>${formatarMoeda(valorTotal)}</strong></span>
+            <span>🛡️ Saldo Empenho: <strong>${formatarMoeda(saldoEmpenho)}</strong></span>
+            <span>📈 % Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
+        `;
+        const infoEl = document.getElementById('curvaInfo');
+        if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+
+        desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, d, valorTotal, exibirMeta);
+        renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalExecutado, valorTotal);
+        return;
+    }
+
+    /* MODO 2: Todos / por UL */
+    let idxInicioGlobal = -1;
+    for (let i = 0; i < mesesOriginais.length; i++) {
+        if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) {
+            idxInicioGlobal = i; break;
+        }
+    }
+    const meses = idxInicioGlobal >= 0 ? mesesOriginais.slice(idxInicioGlobal) : mesesOriginais;
+
+    const valoresMensaisGeral = meses.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
+    let accGeral = 0;
+    const valoresAcumuladosGeral = valoresMensaisGeral.map(v => { accGeral += v; return accGeral; });
+
+    const totalExecutado = accGeral;
+    const valorTotalGeral = contratos.reduce((s, d) => s + (d.valorTotal || 0), 0);
+    const saldoEmpenhoGeral = contratos.reduce((s, d) => s + (d.saldoEmpenho || 0), 0);
+    const pctExecTotal = valorTotalGeral > 0 ? (totalExecutado / valorTotalGeral) * 100 : 0;
+
+    document.getElementById('kpiCurvaS').innerHTML = `
+        <span>📋 Contratos: <strong>${contratos.length}</strong></span>
+        <span>📍 1ª Execução: <strong>${meses[0] || '-'}</strong></span>
+        <span>💰 Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
+        <span>🎯 Valor Total: <strong>${formatarMoeda(valorTotalGeral)}</strong></span>
+        <span>🛡️ Saldo Empenho: <strong>${formatarMoeda(saldoEmpenhoGeral)}</strong></span>
+        <span>📈 % Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
+    `;
+    const infoEl = document.getElementById('curvaInfo');
+    if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+
+    const datasetsIndividuais = [];
+    let corIdx = 0;
+    contratos.forEach(d => {
+        const idxLocal = primeiroMesAtivoContrato(d, meses);
+        if (idxLocal === -1) return;
+
+        const dadosLinha = meses.map((m, i) => {
+            if (i < idxLocal) return null;
+            return (d.mensal && d.mensal[m]) || 0;
+        });
+
+        let acc = 0;
+        const acum = dadosLinha.map(v => {
+            if (v === null) return null;
+            acc += v;
+            return acc;
+        });
+
+        const cor = CORES_CONTRATOS[corIdx % CORES_CONTRATOS.length];
+        corIdx++;
+
+        datasetsIndividuais.push({
+            label: `${d.contrato} (acum.)`,
+            data: acum,
+            type: 'line',
+            borderColor: cor,
+            backgroundColor: 'transparent',
+            borderWidth: 1.8,
+            borderDash: [4, 3],
+            pointRadius: 2,
+            pointHoverRadius: 4,
+            tension: 0.3,
+            spanGaps: false,
+            fill: false,
+            yAxisID: 'y'
+        });
+    });
+
+    desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta);
+    renderizarTabelaCurvaS(meses, valoresMensaisGeral, valoresAcumuladosGeral, totalExecutado, valorTotalGeral);
+}
+
+function desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, contratoObj, valorTotal, exibirMeta) {
+    const canvas = document.getElementById('graficoCurvaS');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const ctx = canvas.getContext('2d');
+    if (chartCurvaS) chartCurvaS.destroy();
+
+    const labels = meses.map(m => { const [a, mm] = m.split('-'); return `${mm}/${a.slice(2)}`; });
+
+    const datasets = [
+        {
+            label: `Execução Mensal — ${contratoObj.contrato} (R$)`,
+            data: valoresMensais,
+            backgroundColor: 'rgba(68, 150, 203, 0.55)',
+            borderColor: '#4496CB',
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: 'y',
+            order: 3
+        },
+        {
+            label: `Acumulado — ${contratoObj.contrato} (R$)`,
+            data: valoresAcumulados,
+            type: 'line',
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22, 163, 74, 0.12)',
+            borderWidth: 3,
+            pointBackgroundColor: '#16a34a',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y',
+            order: 2
+        }
+    ];
+
+    if (exibirMeta && valorTotal > 0) {
+        datasets.push({
+            label: `Meta — Valor Total (${formatarMoedaCurta(valorTotal)})`,
+            data: meses.map(() => valorTotal),
+            type: 'line',
+            borderColor: '#dc3545',
+            backgroundColor: 'transparent',
+            borderWidth: 2.2,
+            borderDash: [8, 5],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            tension: 0,
+            fill: false,
+            yAxisID: 'y',
+            order: 1
+        });
+    }
+
+    chartCurvaS = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 12, weight: '600' }, usePointStyle: true, padding: 16 } },
+                tooltip: { callbacks: { label: ctx => ctx.parsed.y === null ? null : ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}` } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => formatarMoedaCurta(v), font: { size: 11 } }, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+                x: { ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta) {
+    const canvas = document.getElementById('graficoCurvaS');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const ctx = canvas.getContext('2d');
+    if (chartCurvaS) chartCurvaS.destroy();
+
+    const labels = meses.map(m => { const [a, mm] = m.split('-'); return `${mm}/${a.slice(2)}`; });
+
+    const datasets = [
+        {
+            label: 'Execução Mensal Geral (R$)',
+            data: valoresMensaisGeral,
+            backgroundColor: 'rgba(68, 150, 203, 0.45)',
+            borderColor: '#4496CB',
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: 'y',
+            order: 4
+        },
+        {
+            label: 'Curva S Geral — Acumulado (R$)',
+            data: valoresAcumuladosGeral,
+            type: 'line',
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22, 163, 74, 0.10)',
+            borderWidth: 3,
+            pointBackgroundColor: '#16a34a',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y',
+            order: 3
+        },
+        ...datasetsIndividuais.map(ds => ({ ...ds, order: 2 }))
+    ];
+
+    if (exibirMeta && valorTotalGeral > 0) {
+        datasets.push({
+            label: `Meta Geral — Valor Total (${formatarMoedaCurta(valorTotalGeral)})`,
+            data: meses.map(() => valorTotalGeral),
+            type: 'line',
+            borderColor: '#dc3545',
+            backgroundColor: 'transparent',
+            borderWidth: 2.4,
+            borderDash: [8, 5],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            tension: 0,
+            fill: false,
+            yAxisID: 'y',
+            order: 1
+        });
+    }
+
+    chartCurvaS = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { font: { size: 11, weight: '600' }, usePointStyle: true, padding: 12, boxWidth: 10 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            if (ctx.parsed.y === null) return null;
+                            return ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => formatarMoedaCurta(v), font: { size: 11 } }, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+                x: { ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalExecutado, valorTotalGeral) {
+    const tbody = document.getElementById('tabelaCurvaSBody');
+    if (!tbody) return;
+
+    let html = '';
+    meses.forEach((m, idx) => {
+        const vMensal = valoresMensais[idx];
+        const accTabela = valoresAcumulados[idx];
+        const pct = valorTotalGeral > 0 ? (accTabela / valorTotalGeral) * 100 : 0;
+        const saldoRestante = Math.max(valorTotalGeral - accTabela, 0);
+        const [ano, mm] = m.split('-');
+        const nomeMes = NOMES_MES[parseInt(mm, 10) - 1] || mm;
+
+        html += `<tr>
+            <td style="font-weight:600;text-align:left;padding-left:12px;">${nomeMes}/${ano}</td>
+            <td>${formatarMoeda(vMensal)}</td>
+            <td style="font-weight:600;color:#2c7a30;">${formatarMoeda(accTabela)}</td>
+            <td>${pct.toFixed(1)}%</td>
+            <td>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar-fill" style="width:${Math.min(pct, 100)}%;"></div>
+                </div>
+            </td>
+            <td style="color:#64748b;">${formatarMoeda(saldoRestante)}</td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+}
+
+function exportarCurvaSCSV() {
+    const ctrSel = document.getElementById('filtroCurvaContrato')?.value || 'todos';
+    const ulSel = document.getElementById('filtroCurvaUL')?.value || 'todas';
+    const mesesOriginais = obterMesesCurvaS();
+
+    const contratos = dados.filter(d => {
+        if (ctrSel !== 'todos' && d.contrato !== ctrSel) return false;
+        if (ulSel !== 'todas' && d.ul !== ulSel) return false;
+        return true;
+    });
+
+    let meses = mesesOriginais;
+    if (ctrSel !== 'todos' && contratos.length === 1) {
+        const idx = primeiroMesAtivoContrato(contratos[0], mesesOriginais);
+        if (idx >= 0) meses = mesesOriginais.slice(idx);
+    } else {
+        let idxG = -1;
+        for (let i = 0; i < mesesOriginais.length; i++) {
+            if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) { idxG = i; break; }
+        }
+        if (idxG >= 0) meses = mesesOriginais.slice(idxG);
+    }
+
+    const valorTotalGeral = contratos.reduce((s, d) => s + (d.valorTotal || 0), 0);
+
+    const linhas = ['Mês;Valor Mensal;Acumulado;% Executado;Saldo Restante'];
+    let acc = 0;
+    meses.forEach(m => {
+        const v = contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0);
+        acc += v;
+        const pct = valorTotalGeral > 0 ? (acc / valorTotalGeral) * 100 : 0;
+        const saldo = Math.max(valorTotalGeral - acc, 0);
+        linhas.push(`${m};${v.toFixed(2).replace('.', ',')};${acc.toFixed(2).replace('.', ',')};${pct.toFixed(1)}%;${saldo.toFixed(2).replace('.', ',')}`);
+    });
+
+    const blob = new Blob(['\ufeff' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `curva_s_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarStatus('📥 CSV exportado!');
 }
 
 /* ============================================================
@@ -1528,7 +1954,7 @@ function carregarHistorico() {
         historicoCarregado = true;
         aplicarFiltrosHistorico();
     }).catch(err => {
-        tbody.innerHTML = `<tr><td colspan="6" class="historico-vazio">Erro: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="historico-vazio">❌ Erro: ${err.message}</td></tr>`;
     });
 }
 
@@ -1552,7 +1978,7 @@ function aplicarFiltrosHistorico() {
 function renderizarHistorico() {
     const tbody = document.getElementById('tabelaHistoricoBody');
     const stats = document.getElementById('historicoStats');
-    if (stats) stats.textContent = `${historicoFiltrado.length} registro${historicoFiltrado.length !== 1 ? 's' : ''}`;
+    if (stats) stats.textContent = `📋 ${historicoFiltrado.length} registro${historicoFiltrado.length !== 1 ? 's' : ''}`;
     if (historicoFiltrado.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="historico-vazio">Nenhum registro encontrado.</td></tr>';
         return;
@@ -1576,4 +2002,138 @@ function limparFiltrosHistorico() {
     document.getElementById('filtroHistoricoCampo').value = 'todos';
     document.getElementById('buscaHistorico').value = '';
     aplicarFiltrosHistorico();
+}
+
+/* ============================================================
+   ORDENAÇÃO DA TABELA DE CONTRATOS
+   ============================================================ */
+function parseContratoNumero(c) {
+    if (!c) return { num: 0, ano: 0 };
+    const m = String(c).match(/^(\d+)\s*\/\s*(\d{2,4})$/);
+    if (!m) return { num: 0, ano: 0 };
+    let ano = parseInt(m[2], 10);
+    if (ano < 100) ano += 2000;
+    return { num: parseInt(m[1], 10), ano };
+}
+
+function parseBRNumero(br) {
+    if (!br) return 0;
+    const m = String(br).match(/\d+/);
+    return m ? parseInt(m[0], 10) : 0;
+}
+
+function parseDataBRTimestamp(str) {
+    if (!str) return 0;
+    const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (!m) return 0;
+    const d = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
+function parseMesAnoBRTimestamp(str) {
+    if (!str) return 0;
+    const s = String(str).trim().toLowerCase();
+    const mapMeses = {
+        jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5,
+        jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11
+    };
+    const m = s.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+    if (!m) return 0;
+    const mes = mapMeses[m[1].substring(0, 3)];
+    if (mes === undefined) return 0;
+    let ano = parseInt(m[2], 10);
+    if (ano < 100) ano += 2000;
+    const d = new Date(ano, mes, 1);
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
+function ordemSituacao(s) {
+    if (!s) return 99;
+    const l = String(s).toLowerCase();
+    if (l.includes('ativo')) return 1;
+    if (l.includes('aguardando')) return 2;
+    if (l.includes('conclu')) return 3;
+    if (l.includes('cancel')) return 4;
+    return 50;
+}
+
+function compararPorCampo(a, b, campo) {
+    switch (campo) {
+        case 'contrato': {
+            const ca = parseContratoNumero(a.contrato);
+            const cb = parseContratoNumero(b.contrato);
+            if (ca.ano !== cb.ano) return ca.ano - cb.ano;
+            return ca.num - cb.num;
+        }
+        case 'br': {
+            const ba = parseBRNumero(a.br);
+            const bb = parseBRNumero(b.br);
+            if (ba !== bb) return ba - bb;
+            return String(a.br || '').localeCompare(String(b.br || ''), 'pt-BR', { numeric: true });
+        }
+        case 'situacao':
+            return ordemSituacao(a.situacao) - ordemSituacao(b.situacao);
+        case 'vigencia':
+        case 'servicos': {
+            const ta = parseDataBRTimestamp(a[campo]);
+            const tb = parseDataBRTimestamp(b[campo]);
+            if (ta === 0 && tb !== 0) return 1;
+            if (tb === 0 && ta !== 0) return -1;
+            return ta - tb;
+        }
+        case 'mesUltimaMedLancada':
+        case 'mesUltimaMedPaga': {
+            const ta = parseMesAnoBRTimestamp(a[campo]);
+            const tb = parseMesAnoBRTimestamp(b[campo]);
+            if (ta === 0 && tb !== 0) return 1;
+            if (tb === 0 && ta !== 0) return -1;
+            return ta - tb;
+        }
+        case 'ultimaMedLancada':
+        case 'ultimaMedPaga':
+        case 'saldoEmpenho':
+        case 'valorTotal': {
+            const na = Number(a[campo]) || 0;
+            const nb = Number(b[campo]) || 0;
+            return na - nb;
+        }
+        default: {
+            const sa = String(a[campo] || '');
+            const sb = String(b[campo] || '');
+            if (!sa && sb) return 1;
+            if (!sb && sa) return -1;
+            return sa.localeCompare(sb, 'pt-BR', { numeric: true, sensitivity: 'base' });
+        }
+    }
+}
+
+function ordenarContratos(campo) {
+    if (!campo) return;
+
+    if (ordenacaoContratos.campo === campo) {
+        ordenacaoContratos.direcao = ordenacaoContratos.direcao === 'asc' ? 'desc' : 'asc';
+    } else {
+        ordenacaoContratos.campo = campo;
+        ordenacaoContratos.direcao = 'asc';
+    }
+
+    const dir = ordenacaoContratos.direcao === 'asc' ? 1 : -1;
+    dadosFiltrados.sort((a, b) => compararPorCampo(a, b, campo) * dir);
+
+    atualizarIndicadoresOrdenacao();
+    renderizarTabelaContratos();
+    mostrarStatus(`Ordenado por ${campo} (${ordenacaoContratos.direcao === 'asc' ? 'ASC' : 'DESC'})`, 'info');
+}
+
+function atualizarIndicadoresOrdenacao() {
+    document.querySelectorAll('.th-sortable').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (!ind) return;
+        const campo = th.getAttribute('data-campo');
+        if (ordenacaoContratos.campo === campo) {
+            ind.textContent = ordenacaoContratos.direcao === 'asc' ? ' ▲' : ' ▼';
+        } else {
+            ind.textContent = '';
+        }
+    });
 }
