@@ -29,8 +29,8 @@ let MESES_VISIVEIS = [...MESES];
 
 const XLSX_CONFIG = {
     aba: 'Execução Financeira',
-    linhaInicio: 11,           // referência fallback
-    linhaFim: null,            // dinâmico (vai até o fim real da aba)
+    linhaInicio: 11,
+    linhaFim: null,
     colunaUL: 0, colunaContrato: 1, colunaBR: 2, colunaServico: 3,
     colunaFiscal: 4, colunaContratada: 5, colunaSituacao: 6,
     colunaKM: 7, colunaVigencia: 8, colunaServicos: 9,
@@ -39,7 +39,7 @@ const XLSX_CONFIG = {
     colunaSaldoEmpenho: 18,
     linhaCabecalho: 8,
     colunaInicioFixa: 28,
-    colunaLimite: 25,          // ⭐ lê só até Z (índice 25) — corta AA/AB em diante
+    colunaLimite: 25,
     colunasIgnorar: [29, 41, 42], maxColunasVazias: 3
 };
 
@@ -91,6 +91,23 @@ let medicoesSEI = [], medicoesFiltradas = [], contratosExpandidos = new Set(), i
 let historicoAlteracoes = [], historicoFiltrado = [], historicoCarregado = false;
 let chartCurvaS = null;
 let ordenacaoContratos = { campo: null, direcao: 'asc' };
+let mensalCompacta = false;
+
+function toggleExpandirMensal() {
+    mensalCompacta = !mensalCompacta;
+    const tabela = document.querySelector('.tabela-mensal');
+    const btn = document.getElementById('btnToggleMensal');
+    if (tabela) tabela.classList.toggle('compacta', mensalCompacta);
+    if (btn) btn.textContent = mensalCompacta ? 'Comprimir' : 'Expandir';
+    mostrarStatus(mensalCompacta ? 'Tabela compactada' : 'Tabela expandida', 'info');
+}
+
+function contratoTemValorNoPeriodo(d, meses) {
+    return meses.some(m => {
+        const v = (d.mensal && d.mensal[m]) || 0;
+        return Math.abs(v) > 0.0001;
+    });
+}
 
 function limparNomeContrato(nome) {
     if (!nome) return '';
@@ -493,7 +510,8 @@ function registrarHistorico(idContrato, contrato, campo, valorAntigo, valorNovo)
 }
 
 /* ============================================================
-   UPLOAD PLANILHA — SOMENTE CONTRATOS (sem meses de AB+)
+   UPLOAD PLANILHA — SOMENTE CONTRATOS ATIVOS
+   Ignora linhas ocultas e contratos antigos/concluídos sem atualização
    ============================================================ */
 function abrirModalUpload() {
     arquivoAtual = null; dadosPreview = null;
@@ -509,22 +527,6 @@ function fecharModalUpload() { document.getElementById('modalUpload').classList.
 function handleDrop(event) { event.preventDefault(); if (event.dataTransfer.files.length > 0) processarArquivo(event.dataTransfer.files[0]); }
 function handleFileSelect(event) { if (event.target.files[0]) processarArquivo(event.target.files[0]); }
 
-function pareceNumeroContrato(txt) {
-    if (!txt) return false;
-    return /^\d{1,6}\s*[\/\-\.]\s*\d{2,4}(?:\s*[-A-Za-z0-9]*)?$/.test(String(txt).trim());
-}
-
-function linhaEhTotalOuLixo(contratoBruto) {
-    const txt = String(contratoBruto || '').trim().toUpperCase();
-    if (!txt) return true;
-    if (/^(TOTAL|SUBTOTAL|SOMA|SOMAT[OÓ]RIO|ACUMULADO|TOTAIS|TOTAL GERAL)/.test(txt)) return true;
-    if (txt.length > 25) return true;
-    const digitos = (txt.match(/\d/g) || []).length;
-    const letras = (txt.match(/[A-Z]/g) || []).length;
-    if (digitos === 0) return true;
-    if (letras > 3) return true;
-    return false;
-}
 
 function detectarLinhaCabecalho(matriz) {
     for (let i = 0; i < Math.min(matriz.length, 25); i++) {
@@ -537,6 +539,19 @@ function detectarLinhaCabecalho(matriz) {
         }
     }
     return XLSX_CONFIG.linhaCabecalho - 1;
+}
+
+
+
+const ULS_CONHECIDAS = ['SOBRAL', 'ICÓ', 'FORTALEZA', 'RUSSAS', 'BOA VIAGEM', 'SMT'];
+
+/* Normaliza o texto da UL: ignora acento/caixa/quebra de linha, remove prefixo "UL" e casa com a lista conhecida */
+function normalizarUL(txt) {
+    const base = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    const t = base(txt).replace(/^UL\b\s*[-:–]?\s*/, '').trim();
+    if (!t) return '';
+    const conhecida = ULS_CONHECIDAS.find(u => base(u) === t) || ULS_CONHECIDAS.find(u => t.includes(base(u)));
+    return conhecida || String(txt).replace(/\s+/g, ' ').replace(/^\s*UL\b\s*[-:–]?\s*/i, '').trim().toUpperCase();
 }
 
 function processarArquivo(file) {
@@ -557,60 +572,87 @@ function processarArquivo(file) {
                 else { alert(`Aba "${XLSX_CONFIG.aba}" não encontrada.`); return; }
             }
 
-            /* Descobre a última linha real da aba */
             const ref = XLSX.utils.decode_range(aba['!ref']);
             const ultimaLinha = ref.e.r;
 
-            /* Lê a planilha SOMENTE até colunaLimite (Z = índice 25), cortando AA/AB em diante */
+            /* Lê toda a aba (até coluna limite) como matriz */
             const matriz = XLSX.utils.sheet_to_json(aba, {
                 header: 1,
                 defval: '',
-                blankrows: false,
+                blankrows: true, /* mantém o índice da matriz = índice da linha na planilha (mesclas e linhas ocultas dependem disso) */
                 range: { s: { r: 0, c: 0 }, e: { r: ultimaLinha, c: XLSX_CONFIG.colunaLimite } }
             });
 
-            /* Detecta linha de cabeçalho */
-            const idxCabecalho = detectarLinhaCabecalho(matriz);
+            const merges = aba['!merges'] || [];
 
-            /* NÃO detecta mais meses da planilha (meses vêm apenas do app) */
+            /* ⭐ Retorna o valor da célula, herdando da mescla se necessário */
+            function valorComMescla(rowIdx, colIdx) {
+                for (const mg of merges) {
+                    if (rowIdx >= mg.s.r && rowIdx <= mg.e.r && colIdx >= mg.s.c && colIdx <= mg.e.c) {
+                        const linhaTopo = matriz[mg.s.r] || [];
+                        return String(linhaTopo[mg.s.c] || '').trim();
+                    }
+                }
+                const linha = matriz[rowIdx] || [];
+                return String(linha[colIdx] || '').trim();
+            }
+
+            /* ⭐ Linha oculta (inclui ocultas por filtro e por agrupamento recolhido) */
+            const infoLinhas = aba['!rows'] || [];
+            function linhaOculta(rowIdx) {
+                const r = infoLinhas[rowIdx];
+                return !!(r && (r.hidden || (r.hpx === 0) || (r.hpt === 0)));
+            }
+
+            const idxCabecalho = detectarLinhaCabecalho(matriz);
             MESES = [...MESES];
-            const origemDeteccao = `Cabeçalho linha ${idxCabecalho + 1} • Leitura até coluna ${String.fromCharCode(65 + XLSX_CONFIG.colunaLimite)} (meses da planilha ignorados)`;
+            const origemDeteccao = `Cabeçalho linha ${idxCabecalho + 1} • Leitura até coluna ${String.fromCharCode(65 + XLSX_CONFIG.colunaLimite)} • Importação exige Fiscal preenchido (única condicional)`;
 
             const dadosExtraidos = [];
             const linhasIgnoradas = [];
+            let ulAtual = '';
 
             for (let i = idxCabecalho + 1; i <= ultimaLinha; i++) {
                 const linha = matriz[i];
                 if (!linha) continue;
-                if (aba['!rows'] && aba['!rows'][i] && aba['!rows'][i].hidden) continue;
 
                 const excelRow = i + 1;
                 const contratoBruto = String(linha[XLSX_CONFIG.colunaContrato] || '').trim();
 
-                if (linhaEhTotalOuLixo(contratoBruto)) {
-                    if (contratoBruto) linhasIgnoradas.push({ linha: excelRow, motivo: 'total/lixo', texto: contratoBruto });
+                /* ⭐ UL desta linha (célula/mescla). Atualiza o "UL atual" mesmo em linhas ocultas,
+                   pois o rótulo da UL pode estar numa linha oculta do bloco */
+                const ulCelula = normalizarUL(valorComMescla(i, XLSX_CONFIG.colunaUL));
+                if (ulCelula) ulAtual = ulCelula;
+
+                /* ⭐ Linhas ocultas são excluídas da importação */
+                if (linhaOculta(i)) {
+                    if (contratoBruto) {
+                        linhasIgnoradas.push({ linha: excelRow, motivo: 'linha oculta', texto: contratoBruto });
+                    }
                     continue;
                 }
 
-                if (!pareceNumeroContrato(contratoBruto)) {
-                    linhasIgnoradas.push({ linha: excelRow, motivo: 'formato inválido', texto: contratoBruto });
+                /* ⭐ Única condicional de descarte: Fiscal precisa estar preenchido */
+                const fiscalLinha = String(linha[XLSX_CONFIG.colunaFiscal] || '').trim();
+                if (!fiscalLinha) {
+                    if (contratoBruto) {
+                        linhasIgnoradas.push({
+                            linha: excelRow,
+                            motivo: 'sem fiscal definido',
+                            texto: contratoBruto
+                        });
+                    }
                     continue;
                 }
+
+                /* Linha sem contrato: ignora silenciosamente (sem poluir o preview) */
+                if (!contratoBruto) continue;
 
                 const contrato = contratoBruto.replace(/\s+/g, '');
 
-                let ulDefinida = String(linha[XLSX_CONFIG.colunaUL] || '').trim().toUpperCase();
-                if (!ulDefinida) {
-                    if (excelRow >= 9 && excelRow <= 16) ulDefinida = 'SOBRAL';
-                    else if (excelRow >= 17 && excelRow <= 23) ulDefinida = 'ICÓ';
-                    else if (excelRow >= 24 && excelRow <= 34) ulDefinida = 'FORTALEZA';
-                    else if (excelRow >= 35 && excelRow <= 45) ulDefinida = 'RUSSAS';
-                    else if (excelRow >= 46 && excelRow <= 57) ulDefinida = 'BOA VIAGEM';
-                    else if (excelRow === 58) ulDefinida = 'SMT';
-                    else ulDefinida = 'A DEFINIR';
-                }
+                /* ⭐ UL: célula/mescla da própria linha; se vazia, herda a última UL lida acima */
+                const ulDefinida = ulCelula || ulAtual || 'A DEFINIR';
 
-                /* ⭐ Meses NÃO são importados da planilha — ficam zerados */
                 const mensal = {};
                 MESES.forEach(m => { mensal[m] = 0; });
 
@@ -618,7 +660,7 @@ function processarArquivo(file) {
                     linha: excelRow, contrato, ul: ulDefinida,
                     br: String(linha[XLSX_CONFIG.colunaBR] || '').trim(),
                     servico: String(linha[XLSX_CONFIG.colunaServico] || '').trim(),
-                    fiscal: String(linha[XLSX_CONFIG.colunaFiscal] || '').trim(),
+                    fiscal: fiscalLinha,
                     contratada: String(linha[XLSX_CONFIG.colunaContratada] || '').trim(),
                     km: String(linha[XLSX_CONFIG.colunaKM] || '').trim(),
                     vigencia: parseDataExcel(linha[XLSX_CONFIG.colunaVigencia]),
@@ -634,7 +676,7 @@ function processarArquivo(file) {
             }
 
             if (dadosExtraidos.length === 0) {
-                document.getElementById('arquivoInfo').innerHTML = `Nenhum contrato válido encontrado. Verifique a coluna "Contrato" (formato NNN/AAAA).`;
+                document.getElementById('arquivoInfo').innerHTML = `Nenhum contrato válido encontrado. Todos os contratos precisam ter Fiscal preenchido.`;
             }
 
             dadosPreview = {
@@ -694,7 +736,7 @@ function renderizarPreview(dadosPreviewObj) {
 
     if (linhasIgnoradas && linhasIgnoradas.length > 0) {
         body.innerHTML += `<tr><td colspan="8" style="padding:10px 8px;background:#fff7ed;border-top:2px solid #f59e0b;color:#92400e;font-size:11px;">
-            <strong>${linhasIgnoradas.length} linha(s) ignorada(s)</strong>:<br>
+            <strong>${linhasIgnoradas.length} linha(s) ignorada(s)</strong> (ocultas, antigas ou inválidas):<br>
             ${linhasIgnoradas.slice(0, 8).map(x => `• Linha ${x.linha}: <code>${x.texto}</code> — ${x.motivo}`).join('<br>')}
             ${linhasIgnoradas.length > 8 ? `<br>... e mais ${linhasIgnoradas.length - 8}` : ''}
         </td></tr>`;
@@ -727,7 +769,7 @@ function processarUpload() {
         }
 
         Object.assign(contratoSis, {
-            ul: item.ul || contratoSis.ul || 'A DEFINIR',
+            ul: (item.ul && item.ul !== 'A DEFINIR' ? item.ul : '') || contratoSis.ul || 'A DEFINIR',
             br: item.br || contratoSis.br || '',
             servico: item.servico || contratoSis.servico || '',
             fiscal: item.fiscal || contratoSis.fiscal || '',
@@ -743,7 +785,6 @@ function processarUpload() {
             valorTotal: contratoSis.valorTotal || 0
         });
 
-        /* ⭐ Preserva valores mensais já lançados no site; só inicializa meses novos com 0 */
         if (!contratoSis.mensal) contratoSis.mensal = {};
         MESES.forEach(m => {
             if (contratoSis.mensal[m] === undefined) contratoSis.mensal[m] = 0;
@@ -761,7 +802,7 @@ function processarUpload() {
     if (atualizados === 0) { resultadoEl.innerHTML = `<strong>Nenhum contrato atualizado.</strong>`; return; }
 
     database.ref().update(updates).then(() => {
-        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;"><strong>${atualizados} contratos importados!</strong><br>Os valores mensais da planilha foram ignorados (lançamento manual no site).<details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
+        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;"><strong>${atualizados} contratos importados!</strong><br>Linhas ocultas e contratos antigos foram ignorados.<details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
         popularFiltros(); if (typeof popularFiltrosCurvaS === 'function') popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus(`${atualizados} contratos importados!`);
     }).catch(err => { resultadoEl.innerHTML = `<span style="color:#dc3545;">Erro: ${err.message}</span>`; });
 }
@@ -1226,7 +1267,24 @@ function renderizarTabelaMensal() {
         return;
     }
 
-    dadosFiltrados.forEach(d => {
+    const dtIni = document.getElementById('filtroDataInicio')?.value || '';
+    const dtFim = document.getElementById('filtroDataFim')?.value || '';
+    const periodoAtivo = !!(dtIni || dtFim);
+
+    let contratosMensal = dadosFiltrados;
+    if (periodoAtivo) {
+        contratosMensal = dadosFiltrados.filter(d => contratoTemValorNoPeriodo(d, MESES_VISIVEIS));
+    }
+
+    if (contratosMensal.length === 0) {
+        const msg = periodoAtivo
+            ? 'Nenhum contrato possui valores no período selecionado.'
+            : 'Nenhum registro';
+        tbody.innerHTML = `<tr><td colspan="${MESES_VISIVEIS.length + 3}" style="text-align:center;padding:20px;">${msg}</td></tr>`;
+        return;
+    }
+
+    contratosMensal.forEach(d => {
         const row = tbody.insertRow();
         const readonly = modoEdicao ? '' : 'readonly';
         const cC = row.insertCell(0);
@@ -1567,6 +1625,16 @@ function irParaExecucao() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('.nav-btn[data-secao="execucao"]').classList.add('active');
 }
+function irParaCurvaS() {
+    if (!document.getElementById('secaoCurvaS')) return;
+    document.getElementById('secaoExecucao').style.display = 'none';
+    document.getElementById('secaoCurvaS').style.display = 'block';
+    document.getElementById('secaoMedicoes').style.display = 'none';
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.nav-btn[data-secao="curvas"]').classList.add('active');
+    if (typeof popularFiltrosCurvaS === 'function') popularFiltrosCurvaS();
+    if (typeof renderizarCurvaS === 'function') renderizarCurvaS();
+}
 function irParaMedicoes() {
     document.getElementById('secaoExecucao').style.display = 'none';
     if (document.getElementById('secaoCurvaS')) document.getElementById('secaoCurvaS').style.display = 'none';
@@ -1574,6 +1642,556 @@ function irParaMedicoes() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('.nav-btn[data-secao="medicoes"]').classList.add('active');
     if (medicoesSEI.length === 0) carregarMedicoesSEI();
+}
+
+/* ============================================================
+   CURVA S — DESTAQUE NA ÚLTIMA MEDIÇÃO PAGA
+   ============================================================ */
+function popularFiltrosCurvaS() {
+    const selC = document.getElementById('filtroCurvaContrato');
+    const selU = document.getElementById('filtroCurvaUL');
+    if (!selC || !selU) return;
+    const ctrs = [...new Set(dados.map(d => d.contrato).filter(Boolean))].sort();
+    const uls = [...new Set(dados.map(d => d.ul).filter(Boolean))].sort();
+    const cAt = selC.value, uAt = selU.value;
+    selC.innerHTML = '<option value="todos">Todos os Contratos</option>' + ctrs.map(c => `<option value="${c}">${c}</option>`).join('');
+    selU.innerHTML = '<option value="todas">Todas as ULs</option>' + uls.map(u => `<option value="${u}">${u}</option>`).join('');
+    if (ctrs.includes(cAt)) selC.value = cAt;
+    if (uls.includes(uAt)) selU.value = uAt;
+}
+
+function limparFiltrosCurvaS() {
+    document.getElementById('filtroCurvaContrato').value = 'todos';
+    document.getElementById('filtroCurvaUL').value = 'todas';
+    document.getElementById('curvaDataInicio').value = '';
+    document.getElementById('curvaDataFim').value = '';
+    const ex = document.getElementById('curvaExibirMeta');
+    if (ex) ex.value = 'sim';
+    renderizarCurvaS();
+}
+
+function obterMesesCurvaS() {
+    const dtIni = document.getElementById('curvaDataInicio')?.value || '';
+    const dtFim = document.getElementById('curvaDataFim')?.value || '';
+    if (!dtIni && !dtFim) return [...MESES];
+    const mesIni = dtIni ? dtIni.slice(0, 7) : null;
+    const mesFim = dtFim ? dtFim.slice(0, 7) : null;
+    return MESES.filter(m => {
+        if (mesIni && m < mesIni) return false;
+        if (mesFim && m > mesFim) return false;
+        return true;
+    });
+}
+
+function primeiroMesAtivoContrato(d, meses) {
+    for (let i = 0; i < meses.length; i++) {
+        if (((d.mensal && d.mensal[meses[i]]) || 0) > 0) return i;
+    }
+    return -1;
+}
+
+const CORES_CONTRATOS = [
+    '#0ea5e9', '#16a34a', '#e9a23b', '#7c3aed', '#dc3545',
+    '#0891b2', '#d97706', '#ec4899', '#14b8a6', '#8b5cf6',
+    '#f59e0b', '#ef4444', '#6366f1', '#84cc16', '#f97316'
+];
+
+function renderizarCurvaS() {
+    if (!document.getElementById('secaoCurvaS')) return;
+    const ctrSel = document.getElementById('filtroCurvaContrato')?.value || 'todos';
+    const ulSel = document.getElementById('filtroCurvaUL')?.value || 'todas';
+    const exibirMeta = (document.getElementById('curvaExibirMeta')?.value || 'sim') === 'sim';
+    const mesesOriginais = obterMesesCurvaS();
+
+    if (mesesOriginais.length === 0) {
+        document.getElementById('kpiCurvaS').innerHTML = '<span>Nenhum mês no período selecionado.</span>';
+        if (chartCurvaS) { chartCurvaS.destroy(); chartCurvaS = null; }
+        document.getElementById('tabelaCurvaSBody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#dc3545;">Nenhum mês no período.</td></tr>';
+        return;
+    }
+
+    const contratos = dados.filter(d => {
+        if (ctrSel !== 'todos' && d.contrato !== ctrSel) return false;
+        if (ulSel !== 'todas' && d.ul !== ulSel) return false;
+        return true;
+    });
+
+    /* ---------- MODO 1: Contrato único ---------- */
+    if (ctrSel !== 'todos' && contratos.length === 1) {
+        const d = contratos[0];
+        const idxInicio = primeiroMesAtivoContrato(d, mesesOriginais);
+        const meses = idxInicio >= 0 ? mesesOriginais.slice(idxInicio) : mesesOriginais;
+
+        const valoresMensais = meses.map(m => (d.mensal && d.mensal[m]) || 0);
+        let acc = 0;
+        const valoresAcumulados = valoresMensais.map(v => { acc += v; return acc; });
+
+        const totalExecutado = acc;
+        const valorTotal = d.valorTotal || 0;
+        const saldoEmpenho = d.saldoEmpenho || 0;
+        const pctExecTotal = valorTotal > 0 ? (totalExecutado / valorTotal) * 100 : 0;
+
+        const mapMeses = { jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11 };
+        let mesUltPagaISO = '';
+        const mPagaStr = (d.mesUltimaMedPaga || '').trim().toLowerCase();
+        if (mPagaStr) {
+            const m = mPagaStr.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+            if (m) {
+                let ano = parseInt(m[2], 10); if (ano < 100) ano += 2000;
+                mesUltPagaISO = `${ano}-${String(mapMeses[m[1]] + 1).padStart(2, '0')}`;
+            }
+        }
+
+        document.getElementById('kpiCurvaS').innerHTML = `
+            <span>Contrato: <strong>${d.contrato}</strong></span>
+            <span>Início Execução: <strong>${meses[0] || '-'}</strong></span>
+            <span>Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
+            <span>Valor Total: <strong>${formatarMoeda(valorTotal)}</strong></span>
+            <span>Saldo Empenho: <strong>${formatarMoeda(saldoEmpenho)}</strong></span>
+            <span>% Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
+            <span style="background:rgba(5,150,105,0.25);border:1px solid #059669;">Últ. Med. Paga: <strong>Nº ${d.ultimaMedPaga || '-'} (${d.mesUltimaMedPaga || '-'})</strong></span>
+            <span>Últ. Med. Lançada: <strong>Nº ${d.ultimaMedLancada || '-'} (${d.mesUltimaMedLancada || '-'})</strong></span>
+        `;
+        const infoEl = document.getElementById('curvaInfo');
+        if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+
+        desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, d, valorTotal, exibirMeta);
+        renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalExecutado, valorTotal, mesUltPagaISO);
+        return;
+    }
+
+    /* ---------- MODO 2: Todos / por UL ---------- */
+    let idxInicioGlobal = -1;
+    for (let i = 0; i < mesesOriginais.length; i++) {
+        if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) {
+            idxInicioGlobal = i; break;
+        }
+    }
+    const meses = idxInicioGlobal >= 0 ? mesesOriginais.slice(idxInicioGlobal) : mesesOriginais;
+
+    const valoresMensaisGeral = meses.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
+    let accGeral = 0;
+    const valoresAcumuladosGeral = valoresMensaisGeral.map(v => { accGeral += v; return accGeral; });
+
+    const totalExecutado = accGeral;
+    const valorTotalGeral = contratos.reduce((s, d) => s + (d.valorTotal || 0), 0);
+    const saldoEmpenhoGeral = contratos.reduce((s, d) => s + (d.saldoEmpenho || 0), 0);
+    const pctExecTotal = valorTotalGeral > 0 ? (totalExecutado / valorTotalGeral) * 100 : 0;
+
+    const mapMeses = { jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11 };
+    let mesMaisRecenteLan = null, ultLanNum = 0, ultLanMes = '';
+    let mesMaisRecentePaga = null, ultPagaNum = 0, ultPagaMes = '';
+    contratos.forEach(d => {
+        const mesStr = (d.mesUltimaMedLancada || '').trim().toLowerCase();
+        if (mesStr) {
+            const m = mesStr.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+            if (m) {
+                let ano = parseInt(m[2], 10); if (ano < 100) ano += 2000;
+                const iso = `${ano}-${String(mapMeses[m[1]] + 1).padStart(2, '0')}`;
+                if (!mesMaisRecenteLan || iso > mesMaisRecenteLan) {
+                    mesMaisRecenteLan = iso;
+                    ultLanNum = d.ultimaMedLancada || 0;
+                    ultLanMes = iso;
+                }
+            }
+        }
+        const mesP = (d.mesUltimaMedPaga || '').trim().toLowerCase();
+        if (mesP) {
+            const m = mesP.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+            if (m) {
+                let ano = parseInt(m[2], 10); if (ano < 100) ano += 2000;
+                const iso = `${ano}-${String(mapMeses[m[1]] + 1).padStart(2, '0')}`;
+                if (!mesMaisRecentePaga || iso > mesMaisRecentePaga) {
+                    mesMaisRecentePaga = iso;
+                    ultPagaNum = d.ultimaMedPaga || 0;
+                    ultPagaMes = iso;
+                }
+            }
+        }
+    });
+    const fmtMesAno = iso => {
+        if (!iso) return '-';
+        const [a, mm] = iso.split('-');
+        return `${NOMES_MES[parseInt(mm, 10) - 1]}/${a.slice(2)}`;
+    };
+
+    document.getElementById('kpiCurvaS').innerHTML = `
+        <span>Contratos: <strong>${contratos.length}</strong></span>
+        <span>1ª Execução: <strong>${meses[0] || '-'}</strong></span>
+        <span>Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
+        <span>Valor Total: <strong>${formatarMoeda(valorTotalGeral)}</strong></span>
+        <span>Saldo Empenho: <strong>${formatarMoeda(saldoEmpenhoGeral)}</strong></span>
+        <span>% Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
+        <span style="background:rgba(5,150,105,0.25);border:1px solid #059669;">Últ. Med. Paga: <strong>Nº ${ultPagaNum || '-'} (${fmtMesAno(ultPagaMes)})</strong></span>
+        <span>Últ. Med. Lançada: <strong>Nº ${ultLanNum || '-'} (${fmtMesAno(ultLanMes)})</strong></span>
+    `;
+    const infoEl = document.getElementById('curvaInfo');
+    if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+
+    const datasetsIndividuais = [];
+    let corIdx = 0;
+    contratos.forEach(d => {
+        const idxLocal = primeiroMesAtivoContrato(d, meses);
+        if (idxLocal === -1) return;
+
+        const dadosLinha = meses.map((m, i) => {
+            if (i < idxLocal) return null;
+            return (d.mensal && d.mensal[m]) || 0;
+        });
+
+        let acc = 0;
+        const acum = dadosLinha.map(v => {
+            if (v === null) return null;
+            acc += v;
+            return acc;
+        });
+
+        const cor = CORES_CONTRATOS[corIdx % CORES_CONTRATOS.length];
+        corIdx++;
+
+        datasetsIndividuais.push({
+            label: `${d.contrato} (acum.)`,
+            data: acum,
+            type: 'line',
+            borderColor: cor,
+            backgroundColor: 'transparent',
+            borderWidth: 1.8,
+            borderDash: [4, 3],
+            pointRadius: 2,
+            pointHoverRadius: 4,
+            tension: 0.3,
+            spanGaps: false,
+            fill: false,
+            yAxisID: 'y'
+        });
+    });
+
+    desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta, contratos);
+    renderizarTabelaCurvaS(meses, valoresMensaisGeral, valoresAcumuladosGeral, totalExecutado, valorTotalGeral, mesMaisRecentePaga);
+}
+
+function desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, contratoObj, valorTotal, exibirMeta) {
+    const canvas = document.getElementById('graficoCurvaS');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const ctx = canvas.getContext('2d');
+    if (chartCurvaS) chartCurvaS.destroy();
+
+    const labels = meses.map(m => { const [a, mm] = m.split('-'); return `${mm}/${a.slice(2)}`; });
+
+    const mapMeses = { jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11 };
+    let idxUltPaga = -1;
+    const mesUltPaga = (contratoObj.mesUltimaMedPaga || '').trim().toLowerCase();
+    if (mesUltPaga) {
+        const mP = mesUltPaga.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+        if (mP) {
+            let anoP = parseInt(mP[2], 10); if (anoP < 100) anoP += 2000;
+            const iso = `${anoP}-${String(mapMeses[mP[1]] + 1).padStart(2, '0')}`;
+            idxUltPaga = meses.indexOf(iso);
+        }
+    }
+    const idxIni = primeiroMesAtivoContrato(contratoObj, meses);
+
+    const dadosUltPaga = meses.map((_, i) => {
+        if (idxUltPaga === -1) return null;
+        if (idxIni !== -1 && i < idxIni) return null;
+        if (i > idxUltPaga) return null;
+        return valoresAcumulados[i];
+    });
+
+    const datasets = [
+        {
+            label: `Execução Mensal — ${contratoObj.contrato} (R$)`,
+            data: valoresMensais,
+            backgroundColor: 'rgba(68, 150, 203, 0.55)',
+            borderColor: '#4496CB',
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: 'y',
+            order: 5
+        },
+        {
+            label: `Acumulado — ${contratoObj.contrato} (R$)`,
+            data: valoresAcumulados,
+            type: 'line',
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22, 163, 74, 0.12)',
+            borderWidth: 3,
+            pointBackgroundColor: '#16a34a',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y',
+            order: 4
+        },
+        {
+            label: `Última Medição Paga — Nº ${contratoObj.ultimaMedPaga || '-'} (${contratoObj.mesUltimaMedPaga || '-'})`,
+            data: dadosUltPaga,
+            type: 'line',
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.15)',
+            borderWidth: 4,
+            pointBackgroundColor: '#059669',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            tension: 0.35,
+            spanGaps: false,
+            fill: true,
+            yAxisID: 'y',
+            order: 3
+        }
+    ];
+
+    if (exibirMeta && valorTotal > 0) {
+        datasets.push({
+            label: `Meta — Valor Total (${formatarMoedaCurta(valorTotal)})`,
+            data: meses.map(() => valorTotal),
+            type: 'line',
+            borderColor: '#dc3545',
+            backgroundColor: 'transparent',
+            borderWidth: 2.2,
+            borderDash: [8, 5],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            tension: 0,
+            fill: false,
+            yAxisID: 'y',
+            order: 2
+        });
+    }
+
+    chartCurvaS = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 12, weight: '600' }, usePointStyle: true, padding: 16 } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            if (ctx.parsed.y === null) return null;
+                            if (ctx.dataset.label.startsWith('Última Medição Paga')) {
+                                return ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}`;
+                            }
+                            return ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => formatarMoedaCurta(v), font: { size: 11 } }, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+                x: { ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta, contratosFiltrados) {
+    const canvas = document.getElementById('graficoCurvaS');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const ctx = canvas.getContext('2d');
+    if (chartCurvaS) chartCurvaS.destroy();
+
+    const labels = meses.map(m => { const [a, mm] = m.split('-'); return `${mm}/${a.slice(2)}`; });
+
+    let mesMaisRecentePaga = null;
+    const mapMeses = { jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11 };
+    (contratosFiltrados || []).forEach(d => {
+        const mP = (d.mesUltimaMedPaga || '').trim().toLowerCase();
+        if (!mP) return;
+        const m = mP.match(/^([a-zç]{3})[\/\-\s]?(\d{2,4})$/);
+        if (!m) return;
+        let ano = parseInt(m[2], 10); if (ano < 100) ano += 2000;
+        const iso = `${ano}-${String(mapMeses[m[1]] + 1).padStart(2, '0')}`;
+        if (!mesMaisRecentePaga || iso > mesMaisRecentePaga) mesMaisRecentePaga = iso;
+    });
+
+    const idxUltPaga = mesMaisRecentePaga ? meses.indexOf(mesMaisRecentePaga) : -1;
+    let idxIniGlobal = -1;
+    for (let i = 0; i < meses.length; i++) {
+        if (valoresMensaisGeral[i] > 0.0001) { idxIniGlobal = i; break; }
+    }
+    if (idxIniGlobal === -1) idxIniGlobal = 0;
+
+    const dadosUltPaga = meses.map((_, i) => {
+        if (idxUltPaga === -1) return null;
+        if (i < idxIniGlobal) return null;
+        if (i > idxUltPaga) return null;
+        return valoresAcumuladosGeral[i];
+    });
+
+    const datasets = [
+        {
+            label: 'Execução Mensal Geral (R$)',
+            data: valoresMensaisGeral,
+            backgroundColor: 'rgba(68, 150, 203, 0.45)',
+            borderColor: '#4496CB',
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: 'y',
+            order: 6
+        },
+        {
+            label: 'Curva S Geral — Acumulado (R$)',
+            data: valoresAcumuladosGeral,
+            type: 'line',
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22, 163, 74, 0.10)',
+            borderWidth: 3,
+            pointBackgroundColor: '#16a34a',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y',
+            order: 5
+        },
+        {
+            label: `Última Medição Paga (mais recente)`,
+            data: dadosUltPaga,
+            type: 'line',
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.15)',
+            borderWidth: 4,
+            pointBackgroundColor: '#059669',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            tension: 0.35,
+            spanGaps: false,
+            fill: true,
+            yAxisID: 'y',
+            order: 4
+        },
+        ...datasetsIndividuais.map(ds => ({ ...ds, order: 3 }))
+    ];
+
+    if (exibirMeta && valorTotalGeral > 0) {
+        datasets.push({
+            label: `Meta Geral — Valor Total (${formatarMoedaCurta(valorTotalGeral)})`,
+            data: meses.map(() => valorTotalGeral),
+            type: 'line',
+            borderColor: '#dc3545',
+            backgroundColor: 'transparent',
+            borderWidth: 2.4,
+            borderDash: [8, 5],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            tension: 0,
+            fill: false,
+            yAxisID: 'y',
+            order: 2
+        });
+    }
+
+    chartCurvaS = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { font: { size: 11, weight: '600' }, usePointStyle: true, padding: 12, boxWidth: 10 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            if (ctx.parsed.y === null) return null;
+                            if (ctx.dataset.label.startsWith('Última Medição Paga')) {
+                                return ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}`;
+                            }
+                            return ` ${ctx.dataset.label}: ${formatarMoeda(ctx.parsed.y)}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => formatarMoedaCurta(v), font: { size: 11 } }, grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+                x: { ticks: { font: { size: 11 }, maxRotation: 45, minRotation: 0 }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+function renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalExecutado, valorTotalGeral, mesUltPaga) {
+    const tbody = document.getElementById('tabelaCurvaSBody');
+    if (!tbody) return;
+    let html = '';
+    meses.forEach((m, idx) => {
+        const vMensal = valoresMensais[idx];
+        const accTabela = valoresAcumulados[idx];
+        const pct = valorTotalGeral > 0 ? (accTabela / valorTotalGeral) * 100 : 0;
+        const saldoRestante = Math.max(valorTotalGeral - accTabela, 0);
+        const [ano, mm] = m.split('-');
+        const nomeMes = NOMES_MES[parseInt(mm, 10) - 1] || mm;
+        const isUltPaga = mesUltPaga && m === mesUltPaga;
+        const rowStyle = isUltPaga ? 'background:#ecfdf5;border-left:3px solid #059669;' : '';
+        const badge = isUltPaga
+            ? ' <span style="display:inline-block;background:#059669;color:#fff;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:6px;">Últ. Med. Paga</span>'
+            : '';
+        html += `<tr>
+            <td style="${rowStyle}font-weight:600;text-align:left;padding-left:12px;">${nomeMes}/${ano}${badge}</td>
+            <td>${formatarMoeda(vMensal)}</td>
+            <td style="font-weight:600;color:#2c7a30;">${formatarMoeda(accTabela)}</td>
+            <td>${pct.toFixed(1)}%</td>
+            <td><div class="progress-bar-wrapper"><div class="progress-bar-fill" style="width:${Math.min(pct, 100)}%;"></div></div></td>
+            <td style="color:#64748b;">${formatarMoeda(saldoRestante)}</td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+}
+
+function exportarCurvaSCSV() {
+    const ctrSel = document.getElementById('filtroCurvaContrato')?.value || 'todos';
+    const ulSel = document.getElementById('filtroCurvaUL')?.value || 'todas';
+    const mesesOriginais = obterMesesCurvaS();
+    const contratos = dados.filter(d => {
+        if (ctrSel !== 'todos' && d.contrato !== ctrSel) return false;
+        if (ulSel !== 'todas' && d.ul !== ulSel) return false;
+        return true;
+    });
+    let meses = mesesOriginais;
+    if (ctrSel !== 'todos' && contratos.length === 1) {
+        const idx = primeiroMesAtivoContrato(contratos[0], mesesOriginais);
+        if (idx >= 0) meses = mesesOriginais.slice(idx);
+    } else {
+        let idxG = -1;
+        for (let i = 0; i < mesesOriginais.length; i++) {
+            if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) { idxG = i; break; }
+        }
+        if (idxG >= 0) meses = mesesOriginais.slice(idxG);
+    }
+    const valorTotalGeral = contratos.reduce((s, d) => s + (d.valorTotal || 0), 0);
+    const linhas = ['Mês;Valor Mensal;Acumulado;% Executado;Saldo Restante'];
+    let acc = 0;
+    meses.forEach(m => {
+        const v = contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0);
+        acc += v;
+        const pct = valorTotalGeral > 0 ? (acc / valorTotalGeral) * 100 : 0;
+        const saldo = Math.max(valorTotalGeral - acc, 0);
+        linhas.push(`${m};${v.toFixed(2).replace('.', ',')};${acc.toFixed(2).replace('.', ',')};${pct.toFixed(1)}%;${saldo.toFixed(2).replace('.', ',')}`);
+    });
+    const blob = new Blob(['\ufeff' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `curva_s_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarStatus('CSV exportado!');
 }
 
 /* ============================================================
