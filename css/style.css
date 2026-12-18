@@ -306,6 +306,30 @@ body {
 .tabela-mensal tbody tr:hover td:last-child { background: #bbf7d0; }
 
 /* ============================================================
+   MODO COMPACTO / EXPANDIDO — TABELA MENSAL
+   ============================================================ */
+.tabela-mensal.compacta { font-size: 0.68rem; }
+.tabela-mensal.compacta thead th.mes-col {
+  min-width: 60px; width: 60px; max-width: 60px; padding: 4px 2px; font-size: 0.6rem;
+}
+.tabela-mensal.compacta thead th.mes-col .mes-nome { font-size: 0.66rem; }
+.tabela-mensal.compacta thead th.mes-col .mes-ano { font-size: 0.54rem; }
+.tabela-mensal.compacta tbody td { padding: 2px 2px; font-size: 0.68rem; }
+.tabela-mensal.compacta tbody td input[type="text"] { padding: 2px 3px; font-size: 0.66rem; }
+.tabela-mensal.compacta thead th.contrato-cell,
+.tabela-mensal.compacta tbody td.contrato-cell {
+  min-width: 110px; max-width: 110px; width: 110px; font-size: 0.66rem; padding: 4px 6px;
+}
+.tabela-mensal.compacta thead th:nth-child(2),
+.tabela-mensal.compacta tbody td:nth-child(2) {
+  left: 110px; min-width: 64px; max-width: 64px; width: 64px; font-size: 0.62rem; padding: 4px 2px;
+}
+.tabela-mensal.compacta thead th:last-child,
+.tabela-mensal.compacta tbody td:last-child {
+  min-width: 100px; max-width: 100px; width: 100px; font-size: 0.68rem; padding: 3px 4px;
+}
+
+/* ============================================================
    NOVA ABA CURVA S
    ============================================================ */
 .curva-chart-wrapper {
