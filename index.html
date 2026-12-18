@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Execução Financeira - DNIT</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a3a4a'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%234ade80'%3ER%24%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -18,12 +19,12 @@
     <!-- HEADER -->
     <header class="app-header">
         <div class="header-left">
-            <h1>📊 Execução Financeira</h1>
+            <h1>Execução Financeira</h1>
             <span class="header-subtitle">DNIT - SR/CE</span>
         </div>
         <div class="header-right">
             <div class="usuario-logado">
-                👤 <span id="usuarioNomeHeader">-</span>
+                Usuário: <span id="usuarioNomeHeader">-</span>
             </div>
             <button class="btn-logout" onclick="fazerLogout()">Sair</button>
         </div>
@@ -31,20 +32,20 @@
 
     <!-- NAVEGAÇÃO -->
     <nav class="app-nav">
-        <button class="nav-btn active" data-secao="execucao" onclick="irParaExecucao()">💰 Execução Financeira</button>
-        <button class="nav-btn" data-secao="curvas" onclick="irParaCurvaS()">📈 Curva S</button>
-        <button class="nav-btn" data-secao="medicoes" onclick="irParaMedicoes()">📋 Medições SEI</button>
+        <button class="nav-btn active" data-secao="execucao" onclick="irParaExecucao()">Execução Financeira</button>
+        <button class="nav-btn" data-secao="curvas" onclick="irParaCurvaS()">Curva S</button>
+        <button class="nav-btn" data-secao="medicoes" onclick="irParaMedicoes()">Medições SEI</button>
     </nav>
 
     <!-- TOOLBAR -->
     <div class="toolbar">
-        <button class="toolbar-btn" onclick="abrirModalUpload()">📤 Importar Planilha</button>
-        <button class="toolbar-btn" id="btnEditar" onclick="ativarModoEdicao()">✏️ Modo Edição</button>
-        <button class="toolbar-btn toolbar-btn-destaque" id="btnAdicionarMes" onclick="abrirModalAdicionarMes()" style="display:none;">📅 Adicionar Mês</button>
-        <button class="toolbar-btn" onclick="abrirModalAdicionar()">➕ Adicionar Contrato</button>
-        <button class="toolbar-btn" id="btnExcluirSelecionados" onclick="excluirSelecionados()" disabled>🗑️ Excluir Selecionados (0)</button>
-        <button class="toolbar-btn" onclick="salvarTodos()">💾 Salvar Tudo</button>
-        <button class="toolbar-btn" onclick="abrirModalHistorico()" title="Histórico de alterações">📜 Histórico</button>
+        <button class="toolbar-btn" onclick="abrirModalUpload()">Importar Planilha</button>
+        <button class="toolbar-btn" id="btnEditar" onclick="ativarModoEdicao()">Modo Edição</button>
+        <button class="toolbar-btn toolbar-btn-destaque" id="btnAdicionarMes" onclick="abrirModalAdicionarMes()" style="display:none;">Adicionar Mês</button>
+        <button class="toolbar-btn" onclick="abrirModalAdicionar()">Adicionar Contrato</button>
+        <button class="toolbar-btn" id="btnExcluirSelecionados" onclick="excluirSelecionados()" disabled>Excluir Selecionados (0)</button>
+        <button class="toolbar-btn" onclick="salvarTodos()">Salvar Tudo</button>
+        <button class="toolbar-btn" onclick="abrirModalHistorico()" title="Histórico de alterações">Histórico</button>
     </div>
 
     <!-- SEÇÃO EXECUÇÃO FINANCEIRA -->
@@ -104,7 +105,7 @@
 
         <!-- Tabela de Contratos -->
         <div class="card">
-            <div class="card-title">📋 Contratos</div>
+            <div class="card-title">Contratos</div>
             <div class="table-wrapper">
                 <table class="tabela-contratos">
                     <thead>
@@ -137,13 +138,17 @@
         <!-- Tabela Mensal -->
         <div class="card" id="cardMensal">
             <div class="card-title">
-                📅 Execução Mensal
-                <span id="mesesInfo"></span>
+                Execução Mensal
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span id="mesesInfo"></span>
+                    <button class="toolbar-btn" id="btnToggleMensal" onclick="toggleExpandirMensal()" title="Expandir/Comprimir tabela">Expandir</button>
+                </div>
             </div>
             <div class="table-wrapper">
                 <table class="tabela-mensal">
                     <thead id="tabelaMensalHead"></thead>
                     <tbody id="tabelaMensalBody"></tbody>
+                    <tfoot id="tabelaMensalFoot"></tfoot>
                 </table>
             </div>
         </div>
@@ -181,7 +186,7 @@
                 </select>
             </div>
             <button class="btn-limpar-filtros" onclick="limparFiltrosCurvaS()">Limpar Filtros</button>
-            <button class="toolbar-btn" onclick="exportarCurvaSCSV()">📥 Exportar CSV</button>
+            <button class="toolbar-btn" onclick="exportarCurvaSCSV()">Exportar CSV</button>
         </div>
 
         <!-- KPIs da Curva S -->
@@ -190,7 +195,7 @@
         <!-- Gráfico Curva S -->
         <div class="card">
             <div class="card-title">
-                📈 Curva S — Acumulado x Mensal
+                Curva S — Acumulado x Mensal
                 <span id="curvaInfo" style="font-size:0.75rem;font-weight:500;color:#64748b;"></span>
             </div>
             <div class="curva-chart-wrapper">
@@ -200,7 +205,7 @@
 
         <!-- Tabela Analítica da Curva S -->
         <div class="card">
-            <div class="card-title">📋 Detalhamento Mês a Mês (Curva S)</div>
+            <div class="card-title">Detalhamento Mês a Mês (Curva S)</div>
             <div class="table-wrapper" style="max-height: 420px;">
                 <table class="tabela-contratos">
                     <thead>
@@ -225,16 +230,16 @@
             <select id="filtroContratoMedicoes" onchange="aplicarFiltrosMedicoes()">
                 <option value="todos">Todos os Contratos</option>
             </select>
-            <input type="text" id="buscaMedicoes" placeholder="🔍 Buscar por contrato, número, processo..." oninput="aplicarFiltrosMedicoes()">
-            <button class="toolbar-btn" onclick="abrirModalMedicao()">➕ Adicionar Medição</button>
-            <button class="toolbar-btn" onclick="abrirModalUploadMedicoes()">📤 Importar Planilha</button>
-            <button class="toolbar-btn" onclick="expandirTodosMedicoes()">▼ Expandir Todos</button>
-            <button class="toolbar-btn" onclick="recolherTodosMedicoes()">▶ Recolher Todos</button>
+            <input type="text" id="buscaMedicoes" placeholder="Buscar por contrato, número, processo..." oninput="aplicarFiltrosMedicoes()">
+            <button class="toolbar-btn" onclick="abrirModalMedicao()">Adicionar Medição</button>
+            <button class="toolbar-btn" onclick="abrirModalUploadMedicoes()">Importar Planilha</button>
+            <button class="toolbar-btn" onclick="expandirTodosMedicoes()">Expandir Todos</button>
+            <button class="toolbar-btn" onclick="recolherTodosMedicoes()">Recolher Todos</button>
         </div>
 
         <div class="card">
             <div class="card-title">
-                📋 Medições SEI
+                Medições SEI
                 <span id="medicoesStats"></span>
             </div>
             <div class="table-wrapper">
@@ -261,7 +266,7 @@
 <!-- ============================================================ -->
 <div class="login-overlay" id="loginOverlay">
     <div class="login-box">
-        <div class="login-logo">📊</div>
+        <div class="login-logo">DNIT</div>
         <h2 class="login-title">Execução Financeira</h2>
         <p class="login-subtitle">DNIT - SR/CE</p>
 
@@ -274,11 +279,11 @@
                 <label for="password_fake">Senha</label>
                 <div class="password-wrapper">
                     <input type="password" id="password_fake" placeholder="Digite sua senha" autocomplete="current-password">
-                    <button type="button" class="toggle-senha" onclick="toggleSenha(this)" title="Mostrar/ocultar senha">👁️</button>
+                    <button type="button" class="toggle-senha" onclick="toggleSenha(this)" title="Mostrar/ocultar senha">Mostrar</button>
                 </div>
             </div>
             <div class="login-error" id="loginError"></div>
-            <button type="submit" class="btn-login" id="btnLogin">🔐 Entrar</button>
+            <button type="submit" class="btn-login" id="btnLogin">Entrar</button>
         </form>
     </div>
 </div>
@@ -289,7 +294,7 @@
 <div class="modal-overlay" id="modalTrocaSenha">
     <div class="modal-box" style="max-width:450px;">
         <div class="modal-header">
-            <h3>🔑 Troca de Senha Obrigatória</h3>
+            <h3>Troca de Senha Obrigatória</h3>
         </div>
         <div class="modal-body">
             <p>Olá, <strong id="usuarioNome"></strong>! Este é seu primeiro acesso. Por favor, defina uma nova senha.</p>
@@ -301,7 +306,7 @@
                 <input type="password" id="confirmarSenha" placeholder="Repita a senha" style="width:100%;padding:12px 16px;border:1px solid #cbd5e1;border-radius:12px;font-size:15px;background:#f8fafc;">
                 <div id="erroTrocaSenha" style="color:#dc3545;font-size:13px;margin-top:10px;display:none;"></div>
                 <div class="modal-footer" style="margin-top:20px;">
-                    <button type="submit" class="btn-login" style="width:auto;padding:12px 24px;">✅ Salvar Nova Senha</button>
+                    <button type="submit" class="btn-login" style="width:auto;padding:12px 24px;">Salvar Nova Senha</button>
                 </div>
             </form>
         </div>
@@ -314,13 +319,13 @@
 <div class="modal-overlay" id="modalUpload">
     <div class="modal-box" style="max-width:900px;">
         <div class="modal-header">
-            <h3>📤 Importar Planilha</h3>
-            <button class="modal-close" onclick="fecharModalUpload()">×</button>
+            <h3>Importar Planilha</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModalUpload()">×</button>
         </div>
         <div class="modal-body">
             <div id="dropZone" onclick="document.getElementById('inputFile').click()"
                  ondragover="event.preventDefault()" ondrop="handleDrop(event)">
-                <p style="font-size:48px;margin-bottom:10px;">📄</p>
+                <p style="font-size:22px;font-weight:700;color:#4496CB;margin-bottom:10px;letter-spacing:.04em;">XLSX / XLS</p>
                 <p style="font-weight:600;color:#1a3a4a;">Arraste o arquivo aqui ou clique para selecionar</p>
                 <p style="font-size:13px;color:#64748b;margin-top:6px;">Formatos aceitos: .xlsx, .xls</p>
                 <input type="file" id="inputFile" accept=".xlsx,.xls" style="display:none;" onchange="handleFileSelect(event)">
@@ -336,7 +341,7 @@
         </div>
         <div class="modal-footer">
             <button class="toolbar-btn" onclick="fecharModalUpload()">Cancelar</button>
-            <button class="toolbar-btn" id="btnProcessarUpload" onclick="processarUpload()" disabled>✅ Confirmar Importação</button>
+            <button class="toolbar-btn" id="btnProcessarUpload" onclick="processarUpload()" disabled>Confirmar Importação</button>
         </div>
     </div>
 </div>
@@ -347,8 +352,8 @@
 <div class="modal-overlay" id="modalAdicionar">
     <div class="modal-box" style="max-width:600px;">
         <div class="modal-header">
-            <h3>➕ Adicionar Contrato</h3>
-            <button class="modal-close" onclick="fecharModalAdicionar()">×</button>
+            <h3>Adicionar Contrato</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModalAdicionar()">×</button>
         </div>
         <div class="modal-body">
             <label for="addUL">UL *</label>
@@ -406,7 +411,7 @@
         </div>
         <div class="modal-footer">
             <button class="toolbar-btn" onclick="fecharModalAdicionar()">Cancelar</button>
-            <button class="toolbar-btn" onclick="confirmarAdicionar()" style="background:#2c7a30;color:white;">✅ Adicionar</button>
+            <button class="toolbar-btn" onclick="confirmarAdicionar()" style="background:#2c7a30;color:white;">Adicionar</button>
         </div>
     </div>
 </div>
@@ -417,8 +422,8 @@
 <div class="modal-overlay" id="modalAdicionarMes">
     <div class="modal-box" style="max-width:480px;">
         <div class="modal-header">
-            <h3>📅 Adicionar Nova Coluna de Mês</h3>
-            <button class="modal-close" onclick="fecharModalAdicionarMes()">×</button>
+            <h3>Adicionar Nova Coluna de Mês</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModalAdicionarMes()">×</button>
         </div>
         <div class="modal-body">
             <p style="font-size:0.85rem;color:#64748b;margin-top:0;">
@@ -434,7 +439,7 @@
         </div>
         <div class="modal-footer">
             <button class="toolbar-btn" onclick="fecharModalAdicionarMes()">Cancelar</button>
-            <button class="toolbar-btn" onclick="confirmarAdicionarMes()" style="background:#2c7a30;color:white;">✅ Adicionar Mês</button>
+            <button class="toolbar-btn" onclick="confirmarAdicionarMes()" style="background:#2c7a30;color:white;">Adicionar Mês</button>
         </div>
     </div>
 </div>
@@ -445,8 +450,8 @@
 <div class="modal-overlay" id="modalConfirm">
     <div class="modal-box" style="max-width:450px;">
         <div class="modal-header">
-            <h3 id="modalTitle">⚠️ Confirmar</h3>
-            <button class="modal-close" onclick="fecharModal()">×</button>
+            <h3 id="modalTitle">Confirmar</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModal()">×</button>
         </div>
         <div class="modal-body">
             <p id="modalMessage"></p>
@@ -464,8 +469,8 @@
 <div class="modal-overlay" id="modalMedicao">
     <div class="modal-box" style="max-width:500px;">
         <div class="modal-header">
-            <h3>➕ Adicionar Medição SEI</h3>
-            <button class="modal-close" onclick="fecharModalMedicao()">×</button>
+            <h3>Adicionar Medição SEI</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModalMedicao()">×</button>
         </div>
         <div class="modal-body">
             <label for="addMedContrato">Contrato *</label>
@@ -484,7 +489,7 @@
         </div>
         <div class="modal-footer">
             <button class="toolbar-btn" onclick="fecharModalMedicao()">Cancelar</button>
-            <button class="toolbar-btn" id="btnConfirmarMedicao" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">✅ Adicionar</button>
+            <button class="toolbar-btn" id="btnConfirmarMedicao" onclick="confirmarAdicionarMedicao()" style="background:#2c7a30;color:white;">Adicionar</button>
         </div>
     </div>
 </div>
@@ -495,13 +500,13 @@
 <div class="modal-overlay" id="modalUploadMedicoes">
     <div class="modal-box" style="max-width:600px;">
         <div class="modal-header">
-            <h3>📤 Importar Medições SEI</h3>
-            <button class="modal-close" onclick="fecharModalUploadMedicoes()">×</button>
+            <h3>Importar Medições SEI</h3>
+            <button class="modal-close" title="Fechar" onclick="fecharModalUploadMedicoes()">×</button>
         </div>
         <div class="modal-body">
             <div style="border:2px dashed #cbd5e1;border-radius:12px;background:#f8fafc;padding:40px 20px;text-align:center;cursor:pointer;"
                  onclick="document.getElementById('inputFileMedicoes').click()">
-                <p style="font-size:40px;margin-bottom:10px;">📄</p>
+                <p style="font-size:20px;font-weight:700;color:#4496CB;margin-bottom:10px;letter-spacing:.04em;">XLSX / XLS</p>
                 <p style="font-weight:600;color:#1a3a4a;">Clique para selecionar a planilha</p>
                 <p style="font-size:13px;color:#64748b;margin-top:6px;">Formatos: .xlsx, .xls</p>
                 <input type="file" id="inputFileMedicoes" accept=".xlsx,.xls" style="display:none;" onchange="handleFileMedicoes(event)">
@@ -510,7 +515,7 @@
         </div>
         <div class="modal-footer">
             <button class="toolbar-btn" onclick="fecharModalUploadMedicoes()">Cancelar</button>
-            <button class="toolbar-btn" id="btnProcessarMedicoes" disabled>✅ Confirmar</button>
+            <button class="toolbar-btn" id="btnProcessarMedicoes" disabled>Confirmar</button>
         </div>
     </div>
 </div>
@@ -521,10 +526,10 @@
 <div class="modal-overlay" id="modalHistorico">
     <div class="modal-box modal-historico-box">
         <div class="modal-header">
-            <h3>📜 Histórico de Alterações
-                <span class="historico-stats" id="historicoStats">📋 0 registros</span>
+            <h3>Histórico de Alterações
+                <span class="historico-stats" id="historicoStats">0 registros</span>
             </h3>
-            <button class="modal-close" onclick="fecharModalHistorico()">×</button>
+            <button class="modal-close" title="Fechar" onclick="fecharModalHistorico()">×</button>
         </div>
 
         <div class="modal-body">
@@ -549,7 +554,7 @@
                     <option value="CONTRATO EXCLUÍDO">Exclusão de Contrato</option>
                     <option value="MÊS ADICIONADO">Mês Adicionado</option>
                 </select>
-                <input type="text" id="buscaHistorico" placeholder="🔍 Buscar..." oninput="aplicarFiltrosHistorico()">
+                <input type="text" id="buscaHistorico" placeholder="Buscar..." oninput="aplicarFiltrosHistorico()">
                 <button class="btn-limpar-filtros" onclick="limparFiltrosHistorico()">Limpar</button>
             </div>
 
