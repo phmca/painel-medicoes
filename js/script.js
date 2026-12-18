@@ -1645,7 +1645,7 @@ function irParaMedicoes() {
 }
 
 /* ============================================================
-   CURVA S — DESTAQUE NA ÚLTIMA MEDIÇÃO PAGA
+   CURVA S — DESTAQUE NA ÚLTIMA MEDIÇÃO PAGA (LARANJA)
    ============================================================ */
 function popularFiltrosCurvaS() {
     const selC = document.getElementById('filtroCurvaContrato');
@@ -1690,6 +1690,10 @@ function primeiroMesAtivoContrato(d, meses) {
     return -1;
 }
 
+function mesesAtivosCurvaS(meses, valoresMensais) {
+    return meses.filter((_, i) => Math.abs(valoresMensais[i]) > 0.0001);
+}
+
 const CORES_CONTRATOS = [
     '#0ea5e9', '#16a34a', '#e9a23b', '#7c3aed', '#dc3545',
     '#0891b2', '#d97706', '#ec4899', '#14b8a6', '#8b5cf6',
@@ -1716,13 +1720,17 @@ function renderizarCurvaS() {
         return true;
     });
 
-    /* ---------- MODO 1: Contrato único ---------- */
+        /* ---------- MODO 1: Contrato único ---------- */
     if (ctrSel !== 'todos' && contratos.length === 1) {
         const d = contratos[0];
         const idxInicio = primeiroMesAtivoContrato(d, mesesOriginais);
-        const meses = idxInicio >= 0 ? mesesOriginais.slice(idxInicio) : mesesOriginais;
+        const mesesBase = idxInicio >= 0 ? mesesOriginais.slice(idxInicio) : mesesOriginais;
 
-        const valoresMensais = meses.map(m => (d.mensal && d.mensal[m]) || 0);
+        /* ⭐ Filtra apenas os meses com valor > 0 (ignora meses ainda não definidos) */
+        const meses = mesesBase.filter(m => ((d.mensal && d.mensal[m]) || 0) > 0.0001);
+        const mesesPlot = meses.length > 0 ? meses : mesesBase;
+
+        const valoresMensais = mesesPlot.map(m => (d.mensal && d.mensal[m]) || 0);
         let acc = 0;
         const valoresAcumulados = valoresMensais.map(v => { acc += v; return acc; });
 
@@ -1744,32 +1752,39 @@ function renderizarCurvaS() {
 
         document.getElementById('kpiCurvaS').innerHTML = `
             <span>Contrato: <strong>${d.contrato}</strong></span>
-            <span>Início Execução: <strong>${meses[0] || '-'}</strong></span>
+            <span>Início Execução: <strong>${mesesPlot[0] || '-'}</strong></span>
+            <span>Meses com Execução: <strong>${meses.length}</strong></span>
             <span>Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
             <span>Valor Total: <strong>${formatarMoeda(valorTotal)}</strong></span>
             <span>Saldo Empenho: <strong>${formatarMoeda(saldoEmpenho)}</strong></span>
             <span>% Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
-            <span style="background:rgba(5,150,105,0.25);border:1px solid #059669;">Últ. Med. Paga: <strong>Nº ${d.ultimaMedPaga || '-'} (${d.mesUltimaMedPaga || '-'})</strong></span>
+            <span style="background:rgba(245,158,11,0.25);border:1px solid #f59e0b;">Últ. Med. Paga: <strong>Nº ${d.ultimaMedPaga || '-'} (${d.mesUltimaMedPaga || '-'})</strong></span>
             <span>Últ. Med. Lançada: <strong>Nº ${d.ultimaMedLancada || '-'} (${d.mesUltimaMedLancada || '-'})</strong></span>
         `;
         const infoEl = document.getElementById('curvaInfo');
-        if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+        if (infoEl) infoEl.textContent = `${mesesPlot.length} meses ativos (${mesesPlot[0]} a ${mesesPlot[mesesPlot.length - 1]})`;
 
-        desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, d, valorTotal, exibirMeta);
-        renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalExecutado, valorTotal, mesUltPagaISO);
+        desenharGraficoSingle(mesesPlot, valoresMensais, valoresAcumulados, d, valorTotal, exibirMeta);
+        renderizarTabelaCurvaS(mesesPlot, valoresMensais, valoresAcumulados, totalExecutado, valorTotal, mesUltPagaISO);
         return;
     }
 
-    /* ---------- MODO 2: Todos / por UL ---------- */
+        /* ---------- MODO 2: Todos / por UL ---------- */
     let idxInicioGlobal = -1;
     for (let i = 0; i < mesesOriginais.length; i++) {
         if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) {
             idxInicioGlobal = i; break;
         }
     }
-    const meses = idxInicioGlobal >= 0 ? mesesOriginais.slice(idxInicioGlobal) : mesesOriginais;
+    const mesesBase = idxInicioGlobal >= 0 ? mesesOriginais.slice(idxInicioGlobal) : mesesOriginais;
 
-    const valoresMensaisGeral = meses.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
+    const valoresMensaisBase = mesesBase.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
+
+    /* ⭐ Ignora meses cujo somatório geral é 0 (ainda não definido para nenhum contrato) */
+    const meses = mesesBase.filter((_, i) => Math.abs(valoresMensaisBase[i]) > 0.0001);
+    const mesesPlot = meses.length > 0 ? meses : mesesBase;
+
+    const valoresMensaisGeral = mesesPlot.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
     let accGeral = 0;
     const valoresAcumuladosGeral = valoresMensaisGeral.map(v => { accGeral += v; return accGeral; });
 
@@ -1817,26 +1832,28 @@ function renderizarCurvaS() {
 
     document.getElementById('kpiCurvaS').innerHTML = `
         <span>Contratos: <strong>${contratos.length}</strong></span>
-        <span>1ª Execução: <strong>${meses[0] || '-'}</strong></span>
+        <span>1ª Execução: <strong>${mesesPlot[0] || '-'}</strong></span>
+        <span>Meses com Execução: <strong>${meses.length}</strong></span>
         <span>Executado: <strong>${formatarMoeda(totalExecutado)}</strong></span>
         <span>Valor Total: <strong>${formatarMoeda(valorTotalGeral)}</strong></span>
         <span>Saldo Empenho: <strong>${formatarMoeda(saldoEmpenhoGeral)}</strong></span>
         <span>% Executado: <strong>${pctExecTotal.toFixed(1)}%</strong></span>
-        <span style="background:rgba(5,150,105,0.25);border:1px solid #059669;">Últ. Med. Paga: <strong>Nº ${ultPagaNum || '-'} (${fmtMesAno(ultPagaMes)})</strong></span>
+        <span style="background:rgba(245,158,11,0.25);border:1px solid #f59e0b;">Últ. Med. Paga: <strong>Nº ${ultPagaNum || '-'} (${fmtMesAno(ultPagaMes)})</strong></span>
         <span>Últ. Med. Lançada: <strong>Nº ${ultLanNum || '-'} (${fmtMesAno(ultLanMes)})</strong></span>
     `;
     const infoEl = document.getElementById('curvaInfo');
-    if (infoEl) infoEl.textContent = `${meses.length} meses ativos (${meses[0]} a ${meses[meses.length - 1]})`;
+    if (infoEl) infoEl.textContent = `${mesesPlot.length} meses ativos (${mesesPlot[0]} a ${mesesPlot[mesesPlot.length - 1]})`;
 
     const datasetsIndividuais = [];
     let corIdx = 0;
     contratos.forEach(d => {
-        const idxLocal = primeiroMesAtivoContrato(d, meses);
+        const idxLocal = primeiroMesAtivoContrato(d, mesesPlot);
         if (idxLocal === -1) return;
 
-        const dadosLinha = meses.map((m, i) => {
+        const dadosLinha = mesesPlot.map((m, i) => {
             if (i < idxLocal) return null;
-            return (d.mensal && d.mensal[m]) || 0;
+            const v = (d.mensal && d.mensal[m]) || 0;
+            return v;
         });
 
         let acc = 0;
@@ -1866,8 +1883,8 @@ function renderizarCurvaS() {
         });
     });
 
-    desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta, contratos);
-    renderizarTabelaCurvaS(meses, valoresMensaisGeral, valoresAcumuladosGeral, totalExecutado, valorTotalGeral, mesMaisRecentePaga);
+    desenharGraficoMulti(mesesPlot, valoresMensaisGeral, valoresAcumuladosGeral, datasetsIndividuais, valorTotalGeral, exibirMeta, contratos);
+    renderizarTabelaCurvaS(mesesPlot, valoresMensaisGeral, valoresAcumuladosGeral, totalExecutado, valorTotalGeral, mesMaisRecentePaga);
 }
 
 function desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, contratoObj, valorTotal, exibirMeta) {
@@ -1930,10 +1947,10 @@ function desenharGraficoSingle(meses, valoresMensais, valoresAcumulados, contrat
             label: `Última Medição Paga — Nº ${contratoObj.ultimaMedPaga || '-'} (${contratoObj.mesUltimaMedPaga || '-'})`,
             data: dadosUltPaga,
             type: 'line',
-            borderColor: '#059669',
-            backgroundColor: 'rgba(5, 150, 105, 0.15)',
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.15)',
             borderWidth: 4,
-            pointBackgroundColor: '#059669',
+            pointBackgroundColor: '#f59e0b',
             pointBorderColor: '#fff',
             pointBorderWidth: 2,
             pointRadius: 5,
@@ -2059,10 +2076,10 @@ function desenharGraficoMulti(meses, valoresMensaisGeral, valoresAcumuladosGeral
             label: `Última Medição Paga (mais recente)`,
             data: dadosUltPaga,
             type: 'line',
-            borderColor: '#059669',
-            backgroundColor: 'rgba(5, 150, 105, 0.15)',
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.15)',
             borderWidth: 4,
-            pointBackgroundColor: '#059669',
+            pointBackgroundColor: '#f59e0b',
             pointBorderColor: '#fff',
             pointBorderWidth: 2,
             pointRadius: 5,
@@ -2138,9 +2155,9 @@ function renderizarTabelaCurvaS(meses, valoresMensais, valoresAcumulados, totalE
         const [ano, mm] = m.split('-');
         const nomeMes = NOMES_MES[parseInt(mm, 10) - 1] || mm;
         const isUltPaga = mesUltPaga && m === mesUltPaga;
-        const rowStyle = isUltPaga ? 'background:#ecfdf5;border-left:3px solid #059669;' : '';
+        const rowStyle = isUltPaga ? 'background:#fff7ed;border-left:3px solid #f59e0b;' : '';
         const badge = isUltPaga
-            ? ' <span style="display:inline-block;background:#059669;color:#fff;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:6px;">Últ. Med. Paga</span>'
+            ? ' <span style="display:inline-block;background:#f59e0b;color:#fff;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:6px;">Últ. Med. Paga</span>'
             : '';
         html += `<tr>
             <td style="${rowStyle}font-weight:600;text-align:left;padding-left:12px;">${nomeMes}/${ano}${badge}</td>
