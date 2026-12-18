@@ -510,8 +510,7 @@ function registrarHistorico(idContrato, contrato, campo, valorAntigo, valorNovo)
 }
 
 /* ============================================================
-   UPLOAD PLANILHA — SOMENTE CONTRATOS ATIVOS
-   Ignora linhas ocultas e contratos antigos/concluídos sem atualização
+   UPLOAD PLANILHA — SOMENTE CONTRATOS COM FISCAL
    ============================================================ */
 function abrirModalUpload() {
     arquivoAtual = null; dadosPreview = null;
@@ -527,7 +526,6 @@ function fecharModalUpload() { document.getElementById('modalUpload').classList.
 function handleDrop(event) { event.preventDefault(); if (event.dataTransfer.files.length > 0) processarArquivo(event.dataTransfer.files[0]); }
 function handleFileSelect(event) { if (event.target.files[0]) processarArquivo(event.target.files[0]); }
 
-
 function detectarLinhaCabecalho(matriz) {
     for (let i = 0; i < Math.min(matriz.length, 25); i++) {
         const linha = matriz[i] || [];
@@ -541,11 +539,8 @@ function detectarLinhaCabecalho(matriz) {
     return XLSX_CONFIG.linhaCabecalho - 1;
 }
 
-
-
 const ULS_CONHECIDAS = ['SOBRAL', 'ICÓ', 'FORTALEZA', 'RUSSAS', 'BOA VIAGEM', 'SMT'];
 
-/* Normaliza o texto da UL: ignora acento/caixa/quebra de linha, remove prefixo "UL" e casa com a lista conhecida */
 function normalizarUL(txt) {
     const base = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
     const t = base(txt).replace(/^UL\b\s*[-:–]?\s*/, '').trim();
@@ -575,17 +570,15 @@ function processarArquivo(file) {
             const ref = XLSX.utils.decode_range(aba['!ref']);
             const ultimaLinha = ref.e.r;
 
-            /* Lê toda a aba (até coluna limite) como matriz */
             const matriz = XLSX.utils.sheet_to_json(aba, {
                 header: 1,
                 defval: '',
-                blankrows: true, /* mantém o índice da matriz = índice da linha na planilha (mesclas e linhas ocultas dependem disso) */
+                blankrows: true,
                 range: { s: { r: 0, c: 0 }, e: { r: ultimaLinha, c: XLSX_CONFIG.colunaLimite } }
             });
 
             const merges = aba['!merges'] || [];
 
-            /* ⭐ Retorna o valor da célula, herdando da mescla se necessário */
             function valorComMescla(rowIdx, colIdx) {
                 for (const mg of merges) {
                     if (rowIdx >= mg.s.r && rowIdx <= mg.e.r && colIdx >= mg.s.c && colIdx <= mg.e.c) {
@@ -597,16 +590,9 @@ function processarArquivo(file) {
                 return String(linha[colIdx] || '').trim();
             }
 
-            /* ⭐ Linha oculta (inclui ocultas por filtro e por agrupamento recolhido) */
-            const infoLinhas = aba['!rows'] || [];
-            function linhaOculta(rowIdx) {
-                const r = infoLinhas[rowIdx];
-                return !!(r && (r.hidden || (r.hpx === 0) || (r.hpt === 0)));
-            }
-
             const idxCabecalho = detectarLinhaCabecalho(matriz);
             MESES = [...MESES];
-            const origemDeteccao = `Cabeçalho linha ${idxCabecalho + 1} • Leitura até coluna ${String.fromCharCode(65 + XLSX_CONFIG.colunaLimite)} • Importação exige Fiscal preenchido (única condicional)`;
+            const origemDeteccao = `Cabeçalho linha ${idxCabecalho + 1} • Leitura até coluna ${String.fromCharCode(65 + XLSX_CONFIG.colunaLimite)} • Importação exige Fiscal preenchido`;
 
             const dadosExtraidos = [];
             const linhasIgnoradas = [];
@@ -619,20 +605,9 @@ function processarArquivo(file) {
                 const excelRow = i + 1;
                 const contratoBruto = String(linha[XLSX_CONFIG.colunaContrato] || '').trim();
 
-                /* ⭐ UL desta linha (célula/mescla). Atualiza o "UL atual" mesmo em linhas ocultas,
-                   pois o rótulo da UL pode estar numa linha oculta do bloco */
                 const ulCelula = normalizarUL(valorComMescla(i, XLSX_CONFIG.colunaUL));
                 if (ulCelula) ulAtual = ulCelula;
 
-                /* ⭐ Linhas ocultas são excluídas da importação */
-                if (linhaOculta(i)) {
-                    if (contratoBruto) {
-                        linhasIgnoradas.push({ linha: excelRow, motivo: 'linha oculta', texto: contratoBruto });
-                    }
-                    continue;
-                }
-
-                /* ⭐ Única condicional de descarte: Fiscal precisa estar preenchido */
                 const fiscalLinha = String(linha[XLSX_CONFIG.colunaFiscal] || '').trim();
                 if (!fiscalLinha) {
                     if (contratoBruto) {
@@ -645,12 +620,9 @@ function processarArquivo(file) {
                     continue;
                 }
 
-                /* Linha sem contrato: ignora silenciosamente (sem poluir o preview) */
                 if (!contratoBruto) continue;
-
                 const contrato = contratoBruto.replace(/\s+/g, '');
 
-                /* ⭐ UL: célula/mescla da própria linha; se vazia, herda a última UL lida acima */
                 const ulDefinida = ulCelula || ulAtual || 'A DEFINIR';
 
                 const mensal = {};
@@ -736,7 +708,7 @@ function renderizarPreview(dadosPreviewObj) {
 
     if (linhasIgnoradas && linhasIgnoradas.length > 0) {
         body.innerHTML += `<tr><td colspan="8" style="padding:10px 8px;background:#fff7ed;border-top:2px solid #f59e0b;color:#92400e;font-size:11px;">
-            <strong>${linhasIgnoradas.length} linha(s) ignorada(s)</strong> (ocultas, antigas ou inválidas):<br>
+            <strong>${linhasIgnoradas.length} linha(s) ignorada(s)</strong> (sem fiscal definido):<br>
             ${linhasIgnoradas.slice(0, 8).map(x => `• Linha ${x.linha}: <code>${x.texto}</code> — ${x.motivo}`).join('<br>')}
             ${linhasIgnoradas.length > 8 ? `<br>... e mais ${linhasIgnoradas.length - 8}` : ''}
         </td></tr>`;
@@ -802,7 +774,7 @@ function processarUpload() {
     if (atualizados === 0) { resultadoEl.innerHTML = `<strong>Nenhum contrato atualizado.</strong>`; return; }
 
     database.ref().update(updates).then(() => {
-        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;"><strong>${atualizados} contratos importados!</strong><br>Linhas ocultas e contratos antigos foram ignorados.<details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
+        resultadoEl.innerHTML = `<div style="background:#e8f5e9; padding:14px; border-radius:10px; border-left:4px solid #2c7a30; max-height:300px; overflow-y:auto;"><strong>${atualizados} contratos importados!</strong><details style="margin-top:10px;" open><summary style="cursor:pointer; font-weight:600;">Detalhes</summary><div style="margin-top:6px; font-size:11px; font-family:monospace; max-height:200px; overflow-y:auto;">${detalhes.join('<br>')}</div></details></div>`;
         popularFiltros(); if (typeof popularFiltrosCurvaS === 'function') popularFiltrosCurvaS(); aplicarFiltros(); mostrarStatus(`${atualizados} contratos importados!`);
     }).catch(err => { resultadoEl.innerHTML = `<span style="color:#dc3545;">Erro: ${err.message}</span>`; });
 }
@@ -1389,13 +1361,52 @@ document.addEventListener('click', function(e) {
 });
 
 /* ============================================================
-   MEDIÇÕES SEI
+   MEDIÇÕES SEI — SEM DUPLICIDADE
    ============================================================ */
 function carregarMedicoesSEI() {
     database.ref(REF_MEDICOES).once('value').then(snapshot => {
         const val = snapshot.val();
-        medicoesSEI = val ? Object.values(val) : [];
-        popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes(); mostrarStatus('Medições carregadas');
+        const lista = val ? Object.values(val) : [];
+
+        /* ⭐ Deduplica por contrato + numMedicao — mantém o registro mais recente (maior timestamp do _id) */
+        const mapa = new Map();
+        lista.forEach(m => {
+            const contrato = String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase();
+            const num = String(m.numMedicao || '').trim();
+            const chave = contrato + '||' + num;
+            if (!chave || contrato === '||') return;
+            const existente = mapa.get(chave);
+            if (!existente) {
+                mapa.set(chave, m);
+            } else {
+                // Mantém o que tem _id mais recente (timestamp embutido) — cai para o que tem procPagamento preenchido
+                const tsAtual = (existente._id || '').split('_')[1] || '0';
+                const tsNovo = (m._id || '').split('_')[1] || '0';
+                if (Number(tsNovo) > Number(tsAtual) ||
+                    (!existente.procPagamento && m.procPagamento)) {
+                    mapa.set(chave, m);
+                }
+            }
+        });
+
+        medicoesSEI = Array.from(mapa.values());
+
+        /* ⭐ Remove do Firebase os duplicados extras (os que não foram mantidos) */
+        const idsMantidos = new Set(medicoesSEI.map(m => m._id || m.id));
+        const updates = {};
+        lista.forEach(m => {
+            const id = m._id || m.id;
+            if (id && !idsMantidos.has(id)) updates[`${REF_MEDICOES}/${id}`] = null;
+        });
+        if (Object.keys(updates).length > 0) {
+            database.ref().update(updates)
+                .then(() => console.log(`🧹 ${Object.keys(updates).length} medições duplicadas removidas do Firebase`))
+                .catch(err => console.warn('Erro ao limpar duplicatas:', err));
+        }
+
+        popularFiltroContratoMedicoes();
+        aplicarFiltrosMedicoes();
+        mostrarStatus(`Medições carregadas (${medicoesSEI.length})`);
     }).catch(() => mostrarStatus('Erro ao carregar medições', 'erro'));
 }
 
@@ -1406,17 +1417,18 @@ function salvarMedicoesSEI(silencioso) {
 
 function popularFiltroContratoMedicoes() {
     const sel = document.getElementById('filtroContratoMedicoes'); if (!sel) return;
-    const ctrs = [...new Set(medicoesSEI.map(m => m.contrato).filter(Boolean))].sort();
+    const chaves = [...new Set(medicoesSEI.map(m => String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase()).filter(Boolean))].sort();
     const atual = sel.value;
-    sel.innerHTML = '<option value="todos">Todos os Contratos</option>' + ctrs.map(c => `<option value="${c}">${c}</option>`).join('');
-    if (ctrs.includes(atual)) sel.value = atual;
+    sel.innerHTML = '<option value="todos">Todos os Contratos</option>' + chaves.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (chaves.includes(atual)) sel.value = atual;
 }
 
 function aplicarFiltrosMedicoes() {
     const ctr = (document.getElementById('filtroContratoMedicoes')?.value) || 'todos';
     const busca = (document.getElementById('buscaMedicoes')?.value || '').trim().toLowerCase();
     medicoesFiltradas = medicoesSEI.filter(m => {
-        if (ctr !== 'todos' && m.contrato !== ctr) return false;
+        const chave = String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase();
+        if (ctr !== 'todos' && chave !== ctr) return false;
         if (busca) {
             const alvo = [m.contrato, m.numMedicao, m.procPagamento, m.procSuporte].join(' ').toLowerCase();
             if (!alvo.includes(busca)) return false;
@@ -1436,12 +1448,25 @@ function renderizarMedicoesSEI() {
         if (stats) stats.innerHTML = '0 medições'; return;
     }
 
+    /* ⭐ Agrupa por contrato normalizado (sem espaços/caixa) */
     const grupos = {};
-    medicoesFiltradas.forEach(m => { if (!grupos[m.contrato]) grupos[m.contrato] = []; grupos[m.contrato].push(m); });
+    medicoesFiltradas.forEach(m => {
+        const chave = String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase();
+        if (!chave) return;
+        if (!grupos[chave]) grupos[chave] = [];
+        grupos[chave].push(m);
+    });
 
     let html = '';
     Object.keys(grupos).sort().forEach(contrato => {
-        const itens = grupos[contrato].sort((a, b) => (parseInt(a.numMedicao) || 0) - (parseInt(b.numMedicao) || 0));
+        /* ⭐ Ordena medições por numMedicao e depois por procPagamento */
+        const itens = grupos[contrato].sort((a, b) => {
+            const na = parseInt(a.numMedicao) || 0;
+            const nb = parseInt(b.numMedicao) || 0;
+            if (na !== nb) return na - nb;
+            return String(a.procPagamento || '').localeCompare(String(b.procPagamento || ''));
+        });
+
         const exp = contratosExpandidos.has(contrato);
         html += `<tr class="grupo-contrato" onclick="toggleGrupoContrato('${contrato}')">
             <td colspan="5" style="background:#1e293b;color:white;font-weight:600;cursor:pointer;padding:10px 12px;">
@@ -1463,11 +1488,10 @@ function renderizarMedicoesSEI() {
     });
     tbody.innerHTML = html;
     if (stats) {
-        const tot = new Set(medicoesFiltradas.map(m => m.contrato)).size;
+        const tot = Object.keys(grupos).length;
         stats.innerHTML = `<strong>${medicoesFiltradas.length}</strong> medições em <strong>${tot}</strong> contrato${tot > 1 ? 's' : ''}`;
     }
 }
-
 function copiarProcesso(numero) {
     if (!numero) return;
     if (navigator.clipboard && window.isSecureContext) {
@@ -1483,7 +1507,7 @@ function fallbackCopiar(texto) {
 }
 
 function toggleGrupoContrato(c) { if (contratosExpandidos.has(c)) contratosExpandidos.delete(c); else contratosExpandidos.add(c); renderizarMedicoesSEI(); }
-function expandirTodosMedicoes() { medicoesFiltradas.forEach(m => contratosExpandidos.add(m.contrato)); renderizarMedicoesSEI(); }
+function expandirTodosMedicoes() { medicoesFiltradas.forEach(m => { const k = String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase(); if (k) contratosExpandidos.add(k); }); renderizarMedicoesSEI(); }
 function recolherTodosMedicoes() { contratosExpandidos.clear(); renderizarMedicoesSEI(); }
 
 function excluirMedicao(id) {
@@ -1583,29 +1607,74 @@ function handleFileMedicoes(event) {
             }
             const matriz = XLSX.utils.sheet_to_json(aba, { header: 1, defval: '' });
             const extraidas = [];
+            const chavesVistas = new Set();
+
             for (let i = XLSX_CONFIG_MEDICOES.linhaInicio - 1; i < matriz.length; i++) {
                 const linha = matriz[i];
                 if (!linha) continue;
-                const contrato = String(linha[XLSX_CONFIG_MEDICOES.colContrato] || '').trim().replace(/\s+/g, '');
+                const contrato = String(linha[XLSX_CONFIG_MEDICOES.colContrato] || '').trim().replace(/\s+/g, '').toUpperCase();
                 if (!contrato) continue;
+                const num = String(linha[XLSX_CONFIG_MEDICOES.colNumMedicao] || '').trim();
+                const chave = contrato + '||' + num;
+                if (chavesVistas.has(chave)) continue; // ignora duplicatas dentro do próprio arquivo
+                chavesVistas.add(chave);
+
                 extraidas.push({
                     _id: 'm_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
                     contrato,
-                    numMedicao: String(linha[XLSX_CONFIG_MEDICOES.colNumMedicao] || '').trim(),
+                    numMedicao: num,
                     procPagamento: String(linha[XLSX_CONFIG_MEDICOES.colProcPagamento] || '').trim(),
                     procSuporte: String(linha[XLSX_CONFIG_MEDICOES.colProcSuporte] || '').trim()
                 });
             }
             if (extraidas.length === 0) { info.innerHTML = `Nenhuma medição encontrada.`; return; }
             info.innerHTML = `<strong>${extraidas.length} medições</strong> encontradas em <strong>${file.name}</strong>.`;
+
             const btn = document.getElementById('btnProcessarMedicoes');
             btn.disabled = false; btn.style.background = '#2c7a30';
             btn.onclick = () => {
                 const updates = {};
-                extraidas.forEach(m => { updates[`${REF_MEDICOES}/${m._id}`] = m; medicoesSEI.push(m); });
+                let inseridas = 0, atualizadas = 0, removidas = 0;
+
+                /* ⭐ 1) Deduplica o array local antes de fazer upsert */
+                const mapaLocal = new Map();
+                medicoesSEI.forEach(m => {
+                    const c = String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase();
+                    const n = String(m.numMedicao || '').trim();
+                    const k = c + '||' + n;
+                    if (!k || c === '') return;
+                    if (!mapaLocal.has(k)) mapaLocal.set(k, m);
+                    else {
+                        // remove do Firebase o duplicado antigo
+                        const idExtra = m._id || m.id;
+                        if (idExtra) { updates[`${REF_MEDICOES}/${idExtra}`] = null; removidas++; }
+                    }
+                });
+                medicoesSEI = Array.from(mapaLocal.values());
+
+                /* ⭐ 2) Upsert das extraídas */
+                extraidas.forEach(nova => {
+                    const existente = medicoesSEI.find(m =>
+                        String(m.contrato || '').trim().replace(/\s+/g, '').toUpperCase() === nova.contrato &&
+                        String(m.numMedicao || '').trim() === nova.numMedicao
+                    );
+                    if (existente) {
+                        existente.procPagamento = nova.procPagamento || existente.procPagamento || '';
+                        existente.procSuporte = nova.procSuporte || existente.procSuporte || '';
+                        updates[`${REF_MEDICOES}/${existente._id || existente.id}`] = existente;
+                        atualizadas++;
+                    } else {
+                        medicoesSEI.push(nova);
+                        updates[`${REF_MEDICOES}/${nova._id}`] = nova;
+                        inseridas++;
+                    }
+                });
+
                 database.ref().update(updates).then(() => {
-                    fecharModalUploadMedicoes(); popularFiltroContratoMedicoes(); aplicarFiltrosMedicoes();
-                    mostrarStatus(`${extraidas.length} medições importadas`);
+                    fecharModalUploadMedicoes();
+                    popularFiltroContratoMedicoes();
+                    aplicarFiltrosMedicoes();
+                    mostrarStatus(`✅ ${inseridas} novas, ${atualizadas} atualizadas, ${removidas} duplicatas removidas`);
                 }).catch(err => mostrarStatus('Erro: ' + err.message, 'erro'));
             };
         } catch (err) {
@@ -1645,7 +1714,7 @@ function irParaMedicoes() {
 }
 
 /* ============================================================
-   CURVA S — DESTAQUE NA ÚLTIMA MEDIÇÃO PAGA (LARANJA)
+   CURVA S — LARANJA NA ÚLTIMA MEDIÇÃO PAGA + IGNORA MESES ZERADOS
    ============================================================ */
 function popularFiltrosCurvaS() {
     const selC = document.getElementById('filtroCurvaContrato');
@@ -1690,10 +1759,6 @@ function primeiroMesAtivoContrato(d, meses) {
     return -1;
 }
 
-function mesesAtivosCurvaS(meses, valoresMensais) {
-    return meses.filter((_, i) => Math.abs(valoresMensais[i]) > 0.0001);
-}
-
 const CORES_CONTRATOS = [
     '#0ea5e9', '#16a34a', '#e9a23b', '#7c3aed', '#dc3545',
     '#0891b2', '#d97706', '#ec4899', '#14b8a6', '#8b5cf6',
@@ -1720,13 +1785,13 @@ function renderizarCurvaS() {
         return true;
     });
 
-        /* ---------- MODO 1: Contrato único ---------- */
+    /* ---------- MODO 1: Contrato único ---------- */
     if (ctrSel !== 'todos' && contratos.length === 1) {
         const d = contratos[0];
         const idxInicio = primeiroMesAtivoContrato(d, mesesOriginais);
         const mesesBase = idxInicio >= 0 ? mesesOriginais.slice(idxInicio) : mesesOriginais;
 
-        /* ⭐ Filtra apenas os meses com valor > 0 (ignora meses ainda não definidos) */
+        /* ⭐ Ignora meses com valor 0 (ainda não definidos) */
         const meses = mesesBase.filter(m => ((d.mensal && d.mensal[m]) || 0) > 0.0001);
         const mesesPlot = meses.length > 0 ? meses : mesesBase;
 
@@ -1769,7 +1834,7 @@ function renderizarCurvaS() {
         return;
     }
 
-        /* ---------- MODO 2: Todos / por UL ---------- */
+    /* ---------- MODO 2: Todos / por UL ---------- */
     let idxInicioGlobal = -1;
     for (let i = 0; i < mesesOriginais.length; i++) {
         if (contratos.some(d => ((d.mensal && d.mensal[mesesOriginais[i]]) || 0) > 0)) {
@@ -1777,10 +1842,8 @@ function renderizarCurvaS() {
         }
     }
     const mesesBase = idxInicioGlobal >= 0 ? mesesOriginais.slice(idxInicioGlobal) : mesesOriginais;
-
     const valoresMensaisBase = mesesBase.map(m => contratos.reduce((s, d) => s + ((d.mensal && d.mensal[m]) || 0), 0));
-
-    /* ⭐ Ignora meses cujo somatório geral é 0 (ainda não definido para nenhum contrato) */
+    /* ⭐ Ignora meses com somatório zero */
     const meses = mesesBase.filter((_, i) => Math.abs(valoresMensaisBase[i]) > 0.0001);
     const mesesPlot = meses.length > 0 ? meses : mesesBase;
 
@@ -1852,8 +1915,7 @@ function renderizarCurvaS() {
 
         const dadosLinha = mesesPlot.map((m, i) => {
             if (i < idxLocal) return null;
-            const v = (d.mensal && d.mensal[m]) || 0;
-            return v;
+            return (d.mensal && d.mensal[m]) || 0;
         });
 
         let acc = 0;
